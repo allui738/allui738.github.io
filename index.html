@@ -680,7 +680,7 @@ b.addEventListener('click',function(){if(!c.checked)return;try{localStorage.setI
   <h1>Omaha Flips</h1>
   <p class="sub">Deal, run the board, sweat your cards. Everyone plays on their own phone.</p>
   <input id="lname" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
-  <div id="ljoin" class="hide"><p class="sub">Joining table <b id="lcode"></b></p><button class="go wide" id="bjoin">JOIN TABLE</button></div>
+  <div id="ljoin" class="hide"><p class="sub">Joining table <b id="lcode"></b></p><button class="go wide" id="bjoin">JOIN TABLE</button><button class="link" id="bnewj">Start a new game instead</button></div>
   <div id="lstart"><button class="go wide" id="bnew">START A TABLE</button>
   <p class="or">or join a friend's table</p>
   <div class="jrow"><input id="jcode" maxlength="4" placeholder="CODE" aria-label="Table code" autocapitalize="characters" autocomplete="off"><button class="alt" id="bcode">JOIN</button></div>
@@ -2126,8 +2126,11 @@ function hostLost(){
 /* a host that slept and woke up alone rejoins the table under the newer host */
 setInterval(()=>{if(!isHost||!hadClients||conns.size||!peer)return;tryHost(gen+1,4000,c=>{try{hostPeer&&hostPeer.destroy()}catch(e){}hostPeer=null;isHost=false;adoptHostConn(c,gen+1);flash('Rejoined the table')},()=>{})},5000);
 const sheetShown=new Set();
+/* way out of a join that isn't going anywhere: fresh page, straight into a new table */
+$('bnewj').addEventListener('click',()=>{try{sessionStorage.setItem('of-autostart','1')}catch(e){}location.href=location.pathname});
+setTimeout(()=>{let f=null;try{f=sessionStorage.getItem('of-autostart');sessionStorage.removeItem('of-autostart')}catch(e){}if(f&&!room&&needName())startTable()},300);
 function startTable(){code=newCode();lerr('Opening a table…');lastList=[];makeIdentity(()=>becomeHost(0,true))}
-function joinTable(c){joinTok++;joinStart=Date.now();code=c.toUpperCase();lerr('Connecting to table '+code+'…');const go=()=>joinScan(0,6,true);if(peer&&myId)go();else makeIdentity(go)}
+function joinTable(c){joinTok++;joinStart=Date.now();code=c.toUpperCase();lerr('Connecting to table '+code+'…');const jt=joinTok;setTimeout(()=>{if(!room&&joinTok===jt&&/Connecting/.test($('lerr').textContent))lerr('Still connecting to '+code+'… If it doesn\'t open, tap Start a new game instead.')},12000);const go=()=>joinScan(0,6,true);if(peer&&myId)go();else makeIdentity(go)}
 function inviteLink(){return location.href.split('#')[0]+'#'+code}
 function openSheet(){$('scode').textContent=code;$('slink').textContent=inviteLink();try{$('bsms').href=smsHref()}catch(e){}$('sheet').classList.remove('hide')}
 $('inv').addEventListener('click',openSheet);
