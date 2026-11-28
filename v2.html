@@ -736,7 +736,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
       <h4>Bots</h4>
       <p>Bots are only for playing or practicing alone. Set how many in <b>Bots</b> (1 to 8). They only play when you're the only person at the table, and they leave the moment a friend sits down.</p>
       <h4>Sweat flips</h4>
-      <p>The board runs out first. The small blind flips one card, which plays with the board. Then each player flips until they beat the best hand so far, going round the table (back to the SB too). Run out of cards without beating it and you're out. The last hand standing wins, and cards nobody flipped are shown at the end with a dashed outline. Prefer no order? Set <b>Flip order</b> to free peeling.</p>
+      <p>The board runs out first. The small blind flips one card first. Your first flipped card plays with four board cards; once you've flipped two or more, it's normal Omaha (exactly 2 of yours plus 3 from the board). Each player flips until they beat the best hand so far, going round the table (back to the SB too). Run out of cards without beating it and you're out. The last hand standing wins, and cards nobody flipped are shown at the end with a dashed outline. Prefer no order? Set <b>Flip order</b> to free peeling.</p>
       <h4>Peeling</h4>
       <p>Tap your card to squeeze it. Drag any edge or corner to peel, press and hold near the middle to tear out a dot, or turn it sideways. <b>Set aside</b> saves a card for later and <b>Slam it</b> throws it down when you think you've got the nuts.</p>
       <h4>Hands</h4>
@@ -815,7 +815,7 @@ function describe(v){const c=v[0];
   if(c===7)return`Quad ${PL[v[1]]}`;if(c===6)return`${PL[v[1]]} full of ${PL[v[2]]}`;
   if(c===5)return`Flush, ${rn(v[1])} high`;if(c===4)return`Straight, ${rn(v[1])} high`;
   if(c===3)return`Trip ${PL[v[1]]}`;if(c===2)return`Two pair, ${PL[v[1]]} & ${PL[v[2]]}`;
-  if(c===1)return`Pair of ${PL[v[1]]}`;return`${rn(v[1])} high`}
+  if(c===1)return`Pair of ${PL[v[1]]}`+(v[2]?`, ${[v[2],v[3],v[4]].filter(Boolean).map(rn).join('-')}`:'');return`${rn(v[1])} high`}
 const cardH=(x,cls='',dur)=>{const red=x.s==='h'||x.s==='d';return`<div class="c ${red?'r':''} s${x.s} ${cls}"${dur?` style="--dur:${dur}s"`:''}><span>${rn(x.r)}</span><span class="s">${SY[x.s]}</span></div>`};
 const fullDeck=()=>{const d=[];for(const s of 'shdc')for(const r of R)d.push(r+s);return d};
 
@@ -1114,7 +1114,7 @@ function handVal(g,i,sh,B,one){
   const H=sh.map(j=>P(g.h[i][j]));let r;
   if(rule==='o'){
     if(sh.length>=2){const x=best(H,B);r={v:x.v,used:x.used.map(c=>sh[H.indexOf(c)])}}
-    /* one-card hands: a single flipped card plays with four board cards */
+    /* one-card hands: anyone's first flipped card plays with four board cards */
     if(fc&&B.length===5)H.forEach((c,k)=>{for(const b4 of combos(B,4)){const v=eval5([c,...b4]);if(!r||cmp(v,r.v)>0)r={v,used:[sh[k]]}}});
   }
   else{const all=[...H.map((c,k)=>({c,k:sh[k]})),...B.map(c=>({c,k:-1}))];let top=null,used=[];
@@ -1139,7 +1139,7 @@ function derive(g,skip){
         if(!order.some(i=>i!==barI&&!elim.has(i)))break;
         const i=order[k%n];k++;if(i===barI||elim.has(i))continue;
         const S=seats[i],len=g.h[i].length;let won=false;
-        for(let q=cur[i]+1;q<=S.shown.length;q++){const r=handVal(g,i,S.shown.slice(0,q),B,i===sb&&q===1);cur[i]=q;
+        for(let q=cur[i]+1;q<=S.shown.length;q++){const r=handVal(g,i,S.shown.slice(0,q),B,q===1);cur[i]=q;
           if(r&&(!bar||cmp(r.v,bar)>0)){beats.push({by:i,v:r.v,of:barI,ov:bar});bar=r.v;barI=i;won=true;break}}
         if(won)continue;
         if(S.shown.length>=len){elim.add(i);continue}
@@ -1149,7 +1149,7 @@ function derive(g,skip){
     seats.forEach((S,i)=>S.resolved=i!==turn);
   }
   if(g.n===4){
-    seats.forEach((S,i)=>{const r=handVal(g,i,S.shown,B,i===sb&&S.shown.length===1);if(r){S.v=r.v;S.used=r.used}});
+    seats.forEach((S,i)=>{const r=handVal(g,i,S.shown,B,S.shown.length===1);if(r){S.v=r.v;S.used=r.used}});
   }
   let lv=null,leaders=[];
   if(g.n===4)seats.forEach((S,i)=>{if(!S.v)return;const c=lv?cmp(S.v,lv):1;if(c>0){lv=S.v;leaders=[i]}else if(c===0)leaders.push(i)});
@@ -1232,7 +1232,7 @@ function nutsFor(g){const key=(g.rl||'o')+g.b.join('');if(nutsMemo.has(key))retu
     if(!top||cmp(v,top)>0)top=v}
   nutsMemo.set(key,top);return top}
 function slamVerdict(g,i,j){try{if(!g.b||g.b.length<5)return null;let sh=flipsFor(g,i).slice();if(!sh.includes(j))sh.push(j);
-  const sb=(g.sb||0)%g.h.length;const r=handVal(g,i,sh,g.b.map(P),i===sb&&sh.length===1);if(!r)return null;const nv=nutsFor(g);
+  const sb=(g.sb||0)%g.h.length;const r=handVal(g,i,sh,g.b.map(P),sh.length===1);if(!r)return null;const nv=nutsFor(g);
   return{nuts:!!nv&&cmp(r.v,nv)>=0,name:describe(r.v)}}catch(e){return null}}
 let slamBusy=0;const slamQ=[];
 function slamAnim(g,i,j){
