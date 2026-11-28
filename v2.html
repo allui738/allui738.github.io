@@ -656,6 +656,10 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
 .agbox #agin:disabled{opacity:.4}
 .agcode{width:100%;box-sizing:border-box;min-height:50px;margin:0 0 16px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:var(--ink);font:600 18px Inter,sans-serif;letter-spacing:2px;text-align:center}
 .agerr{margin:10px 0 0;min-height:1em;font-size:13.5px;color:#ff9aa2;text-align:center}
+.beta{display:inline-block;margin-left:6px;padding:2px 6px 1px;border-radius:6px;border:1px solid rgba(239,195,90,.6);color:var(--gold);font:700 10px/1.2 Inter,sans-serif;letter-spacing:1.2px;vertical-align:super;-webkit-text-fill-color:var(--gold);background:rgba(239,195,90,.1)}
+.lobby h1{width:fit-content;margin-left:auto;margin-right:auto;position:relative}
+.lobby h1 .beta{position:absolute;right:-2px;top:-12px;margin:0;font-size:12px;vertical-align:baseline}
+.betan{margin:-6px 0 14px;font:600 12px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:rgba(239,195,90,.75);text-align:center}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -669,8 +673,8 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
 </head>
 <body>
 <div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="agt" hidden><div class="agbox">
-  <h2 id="agt">Private game</h2>
-  <p>Omaha Flips is a private, invite-only card game for fun with friends. It's played for points only. Points have no cash value, can't be bought, sold or exchanged for anything, and there are no prizes.</p>
+  <h2 id="agt">Private game <span class="beta">BETA</span></h2>
+  <p>Omaha Flips is a private, invite-only card game for fun with friends, currently in beta testing, so expect the odd bug. It's played for points only. Points have no cash value, can't be bought, sold or exchanged for anything, and there are no prizes.</p>
   <input id="agcode" class="agcode" placeholder="Access code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Access code">
   <label class="agchk"><input type="checkbox" id="agok"><span>I'm 21 or older, and I understand Omaha Flips is for entertainment only. I won't use it to bet money or anything of value.</span></label>
   <button id="agin" class="primary" disabled>ENTER</button><p class="agerr" id="agerr"></p>
@@ -685,7 +689,7 @@ async function go(){if(b.disabled)return;var v=t.value.toUpperCase().replace(/[^
 b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key==='Enter')go()})})()</script>
 <div class="lobby" id="lobby"><div class="lbox">
   <div class="fan"><div class="c back f1"></div><div class="c f2"><span>A</span><span class="s">♠</span></div><div class="c r f3"><span>A</span><span class="s">♥</span></div></div>
-  <h1>Omaha Flips</h1>
+  <h1>Omaha Flips<span class="beta">BETA</span></h1>
   <p class="sub">Deal, run the board, sweat your cards. Everyone plays on their own phone.</p>
   <input id="lname" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
   <div id="ljoin" class="hide"><p class="sub">Joining table <b id="lcode"></b></p><button class="go wide" id="bjoin">JOIN TABLE</button><button class="link" id="bnewj">Start a new game instead</button></div>
@@ -705,7 +709,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
   <button class="alt wide" id="bclose">DONE</button>
 </div></div>
 <div class="wrap">
-  <div class="head appbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38f"/><stop offset=".5" stop-color="#efc35a"/><stop offset="1" stop-color="#b9811f"/></linearGradient><radialGradient id="lg2" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#25a05f"/><stop offset="1" stop-color="#083a21"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg2)" stroke="url(#lg1)" stroke-width="3"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#efc35a" stroke-opacity=".35" stroke-dasharray="3 4"/><g transform="translate(32 33) rotate(-12)"><rect x="-15" y="-19" width="22" height="31" rx="3.5" fill="#a8213a" stroke="#fff" stroke-width="2"/></g><g transform="translate(32 33) rotate(10)"><rect x="-7" y="-19" width="22" height="31" rx="3.5" fill="#fffdf8" stroke="#d9d2c0" stroke-width="1"/><path d="M4 -10 C4 -10 -3 -3 -3 1.5 C-3 4.5 0 6 2.5 4.3 L1.5 8 L6.5 8 L5.5 4.3 C8 6 11 4.5 11 1.5 C11 -3 4 -10 4 -10Z" fill="#15171b"/></g></svg><h1>Omaha Flips</h1></div><div class="hr"><span class="conn" id="conn">Solo mode</span><button class="ghost hide" id="inv">Invite</button><details class="menu" id="menu"><summary>Menu</summary><div class="pop"><button class="mitem" id="mset">Settings</button><button class="mitem" id="mhist">Hand history</button><button class="mitem hide" id="msettle">Point totals</button><button class="mitem mleave" id="mleave">Leave table</button></div></details></div></div>
+  <div class="head appbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38f"/><stop offset=".5" stop-color="#efc35a"/><stop offset="1" stop-color="#b9811f"/></linearGradient><radialGradient id="lg2" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#25a05f"/><stop offset="1" stop-color="#083a21"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg2)" stroke="url(#lg1)" stroke-width="3"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#efc35a" stroke-opacity=".35" stroke-dasharray="3 4"/><g transform="translate(32 33) rotate(-12)"><rect x="-15" y="-19" width="22" height="31" rx="3.5" fill="#a8213a" stroke="#fff" stroke-width="2"/></g><g transform="translate(32 33) rotate(10)"><rect x="-7" y="-19" width="22" height="31" rx="3.5" fill="#fffdf8" stroke="#d9d2c0" stroke-width="1"/><path d="M4 -10 C4 -10 -3 -3 -3 1.5 C-3 4.5 0 6 2.5 4.3 L1.5 8 L6.5 8 L5.5 4.3 C8 6 11 4.5 11 1.5 C11 -3 4 -10 4 -10Z" fill="#15171b"/></g></svg><h1>Omaha Flips<span class="beta">BETA</span></h1></div><div class="hr"><span class="conn" id="conn">Solo mode</span><button class="ghost hide" id="inv">Invite</button><details class="menu" id="menu"><summary>Menu</summary><div class="pop"><button class="mitem" id="mset">Settings</button><button class="mitem" id="mhist">Hand history</button><button class="mitem hide" id="msettle">Point totals</button><button class="mitem mleave" id="mleave">Leave table</button></div></details></div></div>
   <div class="set">
     <input id="me" maxlength="14" placeholder="Your name" aria-label="Your name">
     <button class="ghost" id="sit">Sit in</button>
@@ -747,7 +751,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
       <p>The table keeps going. Another phone takes over hosting, and if the host leaves mid-hand anyone can tap <b>Take over as host</b> to keep the hand going. Leaving the app and coming back puts you right back in your seat. Standings are saved on your phone.</p>
     </div>
   </details>
-  <footer class="copy">For fun only. Points have no cash value and can't be bought, sold or exchanged for anything. No real-money play.<br>© November 2026 Omaha Flips. All rights reserved.</footer>
+  <footer class="copy">Beta test version. For fun only. Points have no cash value and can't be bought, sold or exchanged for anything. No real-money play.<br>© November 2026 Omaha Flips. All rights reserved.</footer>
 </div>
 <div class="sqz hide" id="sqz"><div class="sqbox"><div class="sqctx" id="sqctx"></div><p class="sqlab" id="sqlab"></p><div class="big" id="big"></div><div id="sqctl"><div class="row sm3"><button class="alt" id="sqrot">TURN SIDEWAYS</button><button class="alt" id="sqaside">SET ASIDE</button><button class="alt" id="sqclose">PUT IT BACK</button></div><div class="row"><button class="alt slamb" id="sqslam">SLAM IT<small>got the nuts?</small></button><button class="go" id="sqflip">FLIP IT</button></div></div><p class="sqhint" id="sqhint"></p></div></div>
 <div class="spy hide" id="spy"><p class="sqlab" id="spylab"></p><div class="big sm" id="spybig"></div></div>
