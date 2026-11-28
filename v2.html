@@ -273,8 +273,6 @@ button.c.tap:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .curl,.shd{position:absolute;left:0;top:0;display:none;transform-origin:0 0;pointer-events:none}
 .curl{background:linear-gradient(to bottom,#fff 0 3px,rgba(255,255,255,.55) 3px,rgba(255,220,220,.25) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.28) 88%,rgba(0,0,0,.45) calc(100% - 4px),#fff calc(100% - 4px)),repeating-linear-gradient(45deg,#7a1f1f 0 10px,#962a2a 10px 20px);border-radius:0 0 40% 40%/0 0 18% 18%}
 .shd{background:linear-gradient(to bottom,rgba(0,0,0,.45),rgba(0,0,0,0))}
-.spy{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:15;pointer-events:none;background:#000b;border-radius:14px;padding:10px;text-align:center}
-.spy .sqlab{margin:0 0 6px;color:var(--gold);font-weight:600}
 .flipbtn{margin-top:8px;min-height:36px;font:600 13px Inter,sans-serif;padding:0 12px}
 .lobby,.sheet{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 30%,#1c9a5f,#0b4a2c 70%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
 .sheet{background:#000d}
@@ -624,8 +622,6 @@ button.c.tap{box-shadow:0 0 0 2.5px var(--gold),0 0 16px rgba(239,195,90,.45),0 
 .spyb{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top));z-index:17;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:999px;background:rgba(14,22,18,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(239,195,90,.45);color:var(--ink);font:500 13px Inter,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .2s ease-out;white-space:nowrap}
 .spyb b{color:var(--gold);font-weight:700}
 .spyb span{background:var(--goldg);color:#2b1c00;font:700 12px Inter,sans-serif;padding:5px 11px;border-radius:999px}
-.spy{pointer-events:auto!important;cursor:pointer;top:calc(72px + env(safe-area-inset-top))!important}
-.spy::after{content:"tap to close";display:block;font:500 10.5px Inter,sans-serif;color:rgba(255,255,255,.5);margin-top:6px}
 .vtoast{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top));z-index:39;display:flex;align-items:center;gap:10px;padding:9px 9px 9px 14px;border-radius:16px;background:rgba(14,22,18,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(127,224,160,.45);color:var(--ink);font:500 13.5px Inter,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.55);max-width:92vw;animation:pop .2s ease-out}
 .vtoast b{color:#7fe0a0}
 .vtoast button{border:0;border-radius:10px;padding:7px 12px;background:linear-gradient(180deg,#3fd083,#22a65e);color:#05210f;font:700 12.5px Inter,sans-serif;white-space:nowrap}
@@ -676,6 +672,12 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
 .appbar .ver{grid-row:1/3;grid-column:1;align-self:end;justify-self:center;transform:translateY(7px);font-size:7.5px;padding:2px 4px 1px;letter-spacing:.8px;background:#13241b;border-color:rgba(239,195,90,.6);z-index:1}
 .copy,.sub,#sweat,.agbox p,.hbody p,.seat .hint,.lerr,#lerr{text-wrap:pretty}
 .copy,.sub,#sweat,#street{text-wrap:balance}
+/* watching someone peel: same screen as your own peel, one big way out */
+.spyv{z-index:21}
+.spyv .stopw{display:block;width:100%;max-width:420px;margin:14px auto 0;min-height:54px;border-radius:16px;font:700 18px Oswald,Inter,sans-serif;letter-spacing:1.2px;background:var(--glass2);border:1px solid rgba(255,255,255,.22);color:var(--ink)}
+.spyv .sqhint{margin-top:10px}
+.spyb{padding:6px 6px 6px 16px;font-size:14.5px;min-height:48px;gap:12px}
+.spyb span{font-size:14px;padding:9px 16px;letter-spacing:.3px}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -770,7 +772,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
   <footer class="copy">Beta test version. For fun only. Points have no cash value and can't be bought, sold or exchanged for anything. No real-money play.<br>© November 2026 Omaha Flips. All rights reserved.</footer>
 </div>
 <div class="sqz hide" id="sqz"><div class="sqbox"><div class="sqctx" id="sqctx"></div><p class="sqlab" id="sqlab"></p><div class="big" id="big"></div><div id="sqctl"><div class="row sm3"><button class="alt" id="sqrot">TURN SIDEWAYS</button><button class="alt" id="sqaside">SET ASIDE</button><button class="alt" id="sqclose">PUT IT BACK</button></div><div class="row"><button class="alt slamb" id="sqslam">SLAM IT<small>got the nuts?</small></button><button class="go" id="sqflip">FLIP IT</button></div></div><p class="sqhint" id="sqhint"></p></div></div>
-<div class="spy hide" id="spy"><p class="sqlab" id="spylab"></p><div class="big sm" id="spybig"></div></div>
+<div class="sqz spyv hide" id="spy" role="dialog" aria-label="Watching a peel"><div class="sqbox"><div class="sqctx" id="spyctx"></div><p class="sqlab" id="spylab"></p><div class="big" id="spybig"></div><button class="alt stopw" id="spyx">STOP WATCHING</button><p class="sqhint">Watching live · they peel, you sweat</p></div></div>
 <div class="toast hide" id="toast"></div><div class="vtoast hide" id="vtoast"></div><div class="jpop hide" id="jpop" role="dialog"></div><button class="spyb hide" id="spyb"></button>
 <div class="chat hide" id="chat" role="dialog" aria-label="Table chat"><div class="chatbox"><div class="chhead"><b>Table chat</b><button class="ghost" id="chx">Close</button></div><div class="chlist" id="chlist"><p class="empty">No messages yet. Say something.</p></div><form class="chf" id="chf"><input id="chi" maxlength="140" placeholder="Say something…" autocomplete="off" aria-label="Message"><button class="go" type="submit">SEND</button></form></div></div>
 <div class="cfm hide" id="cfm" role="dialog" aria-modal="true" aria-labelledby="cfmt"><div class="cfmbox"><h3 id="cfmt">Reset standings?</h3><p id="cfmp">This wipes every player's wins, chops and losses for the whole table. It can't be undone.</p><div class="cfmrow"><button class="cfmno" id="cfmno">Cancel</button><button class="cfmyes" id="cfmyes">Yes, reset</button></div></div></div>
@@ -1710,23 +1712,30 @@ function openSqueeze(i,j){
   sqButtons();
 }
 /* while peeling: the board up top, plus the hand you have to beat */
-function sqCtx(){const el=$('sqctx');if(!el)return;if(!sq||!G){el.innerHTML='';return}
+function sqCtx(){const el=$('sqctx');if(!el)return;if(!sq||!G){el.innerHTML='';return}el.innerHTML=ctxFor(sq.i,sq.j,true)}
+/* board + hand to beat + the peeler's hand; self=false when watching someone else */
+function ctxFor(si,sj,self){const own=self?'Your hand':esc(G.who[si])+'’s hand';
   const B=G.b||[],board=Array.from({length:5},(_,k)=>B[k]?cardH(P(B[k])):'<div class="c slot"></div>').join('');
   let line='';
-  if(B.length<5){const row=G.h[sq.i].map((c,j)=>`<div class="c back${j===sq.j?' cur':''}"></div>`).join('');line=`<div class="sqbeat muted">Peek now · flips start after the board</div><div class="sqopp mine">${row}</div><div class="sqme">Your hand</div>`}
-  else if(G.m==='f'&&FD){const D=FD,me=sq.i,mine=D.seats[me];
-    const nm=i=>i===me?'You':esc(G.who[i]);
+  if(B.length<5){const row=G.h[si].map((c,j)=>`<div class="c back${j===sj?' cur':''}"></div>`).join('');line=`<div class="sqbeat muted">Peek now · flips start after the board</div><div class="sqopp mine">${row}</div><div class="sqme">${own}</div>`}
+  else if(G.m==='f'&&FD){const D=FD,me=si,mine=D.seats[me];
+    const nm=i=>i===me?(self?'You':esc(G.who[i])):esc(G.who[i]);
     /* your whole hand: flipped cards face up, the rest face down, the card you're peeling outlined */
-    const row=G.h[me].map((c,j)=>{const up=mine&&mine.shown.includes(j);if(j===sq.j&&!up)return'<div class="c back cur"></div>';return up?cardH(P(c),mine.used&&mine.used.includes(j)?'used':''):'<div class="c back"></div>'}).join('');
-    const myHand=`<div class="sqopp mine">${row}</div>`+(mine&&mine.v?`<div class="sqme">You have <b>${esc(describe(mine.v))}</b></div>`:'<div class="sqme">Your hand</div>');
+    const row=G.h[me].map((c,j)=>{const up=mine&&mine.shown.includes(j);if(j===sj&&!up)return'<div class="c back cur"></div>';return up?cardH(P(c),mine.used&&mine.used.includes(j)?'used':''):'<div class="c back"></div>'}).join('');
+    const myHand=`<div class="sqopp mine">${row}</div>`+(mine&&mine.v?`<div class="sqme">${self?'You have':esc(G.who[me])+' has'} <b>${esc(describe(mine.v))}</b></div>`:`<div class="sqme">${own}</div>`);
     if(G.fo===1){const L=(D.leaders||[]).filter(i=>i!==me);const lv=L.length&&D.seats[L[0]].v;
-      line=lv?`<div class="sqbeat">Leading: <b>${nm(L[0])}</b> · ${esc(describe(lv))}</div>`:(D.leaders&&D.leaders.includes(me)?'<div class="sqbeat lead">You’re leading</div>':'<div class="sqbeat muted">No hands made yet</div>')}
+      line=lv?`<div class="sqbeat">Leading: <b>${nm(L[0])}</b> · ${esc(describe(lv))}</div>`:(D.leaders&&D.leaders.includes(me)?`<div class="sqbeat lead">${self?'You’re':esc(G.who[me])+' is'} leading</div>`:'<div class="sqbeat muted">No hands made yet</div>')}
     else if(D.barI<0||!D.bar)line=`<div class="sqbeat muted">${esc(G.who[(G.sb||0)%G.h.length])} (SB) flips first</div>`;
-    else if(D.barI===me)line=`<div class="sqbeat lead">You’re the hand to beat · <b>${esc(describe(D.bar))}</b></div>`;
+    else if(D.barI===me)line=`<div class="sqbeat lead">${self?'You’re':esc(G.who[me])+' is'} the hand to beat · <b>${esc(describe(D.bar))}</b></div>`;
     else{const S=D.seats[D.barI],cards=(S&&S.shown||[]).map(j=>cardH(P(G.h[D.barI][j]),S.used&&S.used.includes(j)?'used':'')).join('');
       line=`<div class="sqbeat">To beat: <b>${esc(G.who[D.barI])}</b> · ${esc(describe(D.bar))}</div>`}
     line+=myHand}
-  el.innerHTML=`<div class="sqboard">${board}</div>${line}`}
+  return`<div class="sqboard">${board}</div>${line}`}
+function fitSpy(){const z=$('spy'),big=$('spybig');if(z.classList.contains('hide'))return;
+  const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,cs=getComputedStyle(z);let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+14;
+  for(const e of z.querySelectorAll('.sqctx,.sqlab,.stopw,.sqhint')){const m=getComputedStyle(e);used+=e.offsetHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom)}
+  used+=parseFloat(getComputedStyle(big).marginBottom)||0;z.style.setProperty('--bigw',Math.floor(Math.max(150,Math.min(window.innerWidth*.84,320,(vh-used)/1.4)))+'px')}
+window.addEventListener('resize',()=>{try{fitSpy()}catch(e){}});
 function fitSq(){if(!sq)return;const z=$('sqz'),big=$('big');if(z.classList.contains('hide'))return;
   const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,cs=getComputedStyle(z);
   let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+14;
@@ -1779,19 +1788,23 @@ function drawSpy(g){
   if(room&&g&&g.m==='f')for(let i=0;i<g.h.length;i++){const pp=g.pp&&g.pp[i];if(!pp||pp===myPeer)continue;const p=peers.find(x=>x.peer===pp);const pk=p&&p.presence&&p.presence.pk;
     if(pk&&pk.e===g.e&&pk.i===i&&mayFlip(i)&&Number.isInteger(pk.j)&&pk.j>=0&&pk.j<g.h[i].length&&!flipsFor(g,i).includes(pk.j)){hit={i,j:pk.j,a:okPt(pk.a)?pk.a:null,b:okPt(pk.b)?pk.b:null,tr:pk.tr===1,l:pk.l===true};break}}
   const el=$('spy'),pill=$('spyb');
-  if(!hit){el.classList.add('hide');el.dataset.k='';pill.classList.add('hide');return}
+  if(!hit){if(!el.classList.contains('hide')){el.classList.add('hide');if(!sq)lockScroll(false)}el.dataset.k='';pill.classList.add('hide');return}
   const k=g.e+':'+hit.i+':'+hit.j;
   const watching=spyOn===g.e+':'+hit.i;pill.textContent='';pill.innerHTML=`<b>${esc(g.who[hit.i])}</b> is peeling <span>Watch</span>`;pill.dataset.k=g.e+':'+hit.i;pill.classList.toggle('hide',watching||!!sq);
-  if(!watching){el.classList.add('hide');return}
-  if(el.dataset.k!==k){el.dataset.k=k;$('spybig')._tear=null;$('spybig')._peel=null;$('spybig').innerHTML=bigFace(g.h[hit.i][hit.j]);$('spylab').textContent=`${g.who[hit.i]} is squeezing…`}
-  $('spybig').classList.toggle('land',hit.l);el.classList.remove('hide');
+  if(!watching){if(!el.classList.contains('hide')){el.classList.add('hide');if(!sq)lockScroll(false)}return}
+  if(sq){spyOn=null;el.classList.add('hide');return} /* your own peel wins */
+  if(el.dataset.k!==k){el.dataset.k=k;$('spybig')._tear=null;$('spybig')._peel=null;$('spybig').innerHTML=bigFace(g.h[hit.i][hit.j]);$('spylab').textContent=`${g.who[hit.i]} · card ${hit.j+1}`}
+  try{$('spyctx').innerHTML=ctxFor(hit.i,hit.j,false)}catch(e){}
+  $('spybig').classList.toggle('land',hit.l);if(el.classList.contains('hide')){el.classList.remove('hide');lockScroll(true);requestAnimationFrame(fitSpy)}
   if(hit.tr&&!$('spybig')._tear)tearOut($('spybig'),[newSeed(),newSeed()],true);
   const gm=setPeel($('spybig'),hit.a,hit.b);
   if(gm&&gm.frac>.2)manualKeys.add(k);
 }
 $('nxp').addEventListener('click',stopAutoNext);
 $('spyb').addEventListener('click',()=>{spyOn=$('spyb').dataset.k||null;try{drawSpy(G)}catch(e){}});
-$('spy').addEventListener('click',()=>{spyOn=null;try{drawSpy(G)}catch(e){}});
+function stopWatch(){spyOn=null;$('spy').classList.add('hide');if(!sq)lockScroll(false);try{drawSpy(G)}catch(e){}}
+$('spyx').addEventListener('click',stopWatch);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('spy').classList.contains('hide'))stopWatch()});
 $('seats').addEventListener('click',e=>{
   if(e.target.closest('#peekb')){peekOn=!peekOn;if(G)drawFlip(G);return}
   const f=e.target.closest('[data-for]');if(f&&mine&&FD){const i=+f.dataset.for;if(mayFlip(i))dealerFlip(i)}
