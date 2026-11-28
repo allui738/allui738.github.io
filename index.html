@@ -675,11 +675,11 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
   <label class="agchk"><input type="checkbox" id="agok"><span>I'm 21 or older, and I understand Omaha Flips is for entertainment only. I won't use it to bet money or anything of value.</span></label>
   <button id="agin" class="primary" disabled>ENTER</button><p class="agerr" id="agerr"></p>
 </div></div>
-<script>(function(){var H='e77fd4338ea7ee0e2cdad239afcfe6c43f8aa8a0fd8dccd58b81673f4c394d18',K='of-acc1';var ok=false;try{ok=localStorage.getItem(K)===H&&localStorage.getItem('of-age1')==='1'}catch(e){}var g=document.getElementById('agegate');if(ok)return;g.hidden=false;document.documentElement.classList.add('gated');
+<script>(function(){var H='675ea2318f29f39d8620565dfc44c8fc0b0c7d7c0e21dfb24a180528effd0c39',K='of-acc1';var ok=false;try{ok=localStorage.getItem(K)===H&&localStorage.getItem('of-age1')==='1'}catch(e){}var g=document.getElementById('agegate');if(ok)return;g.hidden=false;document.documentElement.classList.add('gated');
 var c=document.getElementById('agok'),b=document.getElementById('agin'),t=document.getElementById('agcode'),er=document.getElementById('agerr');
 function upd(){b.disabled=!(c.checked&&t.value.trim())}c.addEventListener('change',upd);t.addEventListener('input',function(){er.textContent='';upd()});
 function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
-async function go(){if(b.disabled)return;var v=t.value.trim().toUpperCase().replace(/\s+/g,'');var d;try{d=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('omahaflips:'+v)))}catch(e){er.textContent='This browser can\'t check the code. Try Safari or Chrome.';return}
+async function go(){if(b.disabled)return;var v=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'');var d;try{d=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('omahaflips:'+v)))}catch(e){er.textContent='This browser can\'t check the code. Try Safari or Chrome.';return}
   if(d!==H){er.textContent='That code isn\'t right. Ask whoever invited you.';t.select();return}
   try{localStorage.setItem(K,H);localStorage.setItem('of-age1','1')}catch(e){}g.hidden=true;document.documentElement.classList.remove('gated')}
 b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key==='Enter')go()})})()</script>
@@ -2143,7 +2143,7 @@ function inviteLink(){return location.href.split('#')[0]+'#'+code}
 function openSheet(){$('scode').textContent=code;$('slink').textContent=inviteLink();try{$('bsms').href=smsHref()}catch(e){}$('sheet').classList.remove('hide')}
 $('inv').addEventListener('click',openSheet);
 $('bclose').addEventListener('click',()=>$('sheet').classList.add('hide'));
-function inviteText(){return `Join my Omaha Flips table (code ${code}): ${inviteLink()} · Access code: FLIP2026`}
+function inviteText(){return `Join my Omaha Flips table (code ${code}): ${inviteLink()} · Access code: SWEATFLIP-4729`}
 /* copying works on every phone: try the clipboard API, then the old select-and-copy trick */
 function copyText(t){
   const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}};
