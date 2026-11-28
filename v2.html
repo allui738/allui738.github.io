@@ -2142,7 +2142,7 @@ const sheetShown=new Set();
 $('bnewj').addEventListener('click',()=>{try{sessionStorage.setItem('of-autostart','1')}catch(e){}location.href=location.pathname});
 setTimeout(()=>{let f=null;try{f=sessionStorage.getItem('of-autostart');sessionStorage.removeItem('of-autostart')}catch(e){}if(f&&!room&&needName())startTable()},300);
 function startTable(){code=newCode();lerr('Opening a table…');lastList=[];makeIdentity(()=>becomeHost(0,true))}
-function joinTable(c){joinTok++;joinStart=Date.now();code=c.toUpperCase();lerr('Connecting to table '+code+'…');const jt=joinTok;setTimeout(()=>{if(!room&&joinTok===jt&&/Connecting/.test($('lerr').textContent))lerr('Still connecting to '+code+'… If it doesn\'t open, tap Start a new game instead.')},12000);const go=()=>joinScan(0,6,true);if(peer&&myId)go();else makeIdentity(go)}
+function joinTable(c){joinTok++;joinStart=Date.now();code=c.toUpperCase();lerr('Connecting to table '+code+'…');const jt=joinTok;setTimeout(()=>{if(!room&&joinTok===jt&&/Connecting/.test($('lerr').textContent))lerr('Still connecting to '+code+'… If it doesn\'t open, tap Start a new game instead.')},5000);const go=()=>joinScan(0,6,true);if(peer&&myId)go();else makeIdentity(go)}
 function inviteLink(){return location.href.split('#')[0]+'#'+code}
 function openSheet(){$('scode').textContent=code;$('slink').textContent=inviteLink();try{$('bsms').href=smsHref()}catch(e){}$('sheet').classList.remove('hide')}
 $('inv').addEventListener('click',openSheet);
