@@ -596,7 +596,7 @@ button.c.tap{box-shadow:0 0 0 2.5px var(--gold),0 0 16px rgba(239,195,90,.45),0 
 .seats{margin-top:16px}
 .stats{margin-top:18px}
 .howto{margin-top:14px}
-.copy{margin:20px 0 0}
+.copy{margin:20px 0 0;line-height:1.55}
 .bar .row{gap:10px}
 #rxrow{margin-top:10px}
 
@@ -645,6 +645,15 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
 .sqz .big:not(.land){width:var(--bigw,min(84vw,320px))!important;min-width:150px}
 #sqflip.wait,#sqslam.wait{opacity:.45;filter:saturate(.6)}
 .sqhint.warn{color:var(--gold)!important;font-weight:700}
+.agegate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 20%,#1f5a3a,#08140e 70%)}
+.agegate[hidden]{display:none}html.gated body{overflow:hidden}
+.agbox{width:min(100%,380px);background:rgba(10,20,15,.92);border:1px solid rgba(239,195,90,.45);border-radius:20px;padding:22px 20px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);color:var(--ink);font-family:Inter,sans-serif}
+.agbox h2{margin:0 0 10px;font:700 26px/1.1 Oswald,Inter,sans-serif;letter-spacing:.5px;color:var(--gold)}
+.agbox p{margin:0 0 16px;font-size:14.5px;line-height:1.5;color:rgba(236,240,234,.82)}
+.agchk{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;font-size:14.5px;line-height:1.45;cursor:pointer}
+.agchk input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#e9c15a}
+.agbox #agin{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--goldg);color:#2b1c00;font:700 20px Oswald,Inter,sans-serif;letter-spacing:1px}
+.agbox #agin:disabled{opacity:.4}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -657,6 +666,15 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
+<div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-labelledby="agt" hidden><div class="agbox">
+  <h2 id="agt">Before you play</h2>
+  <p>Omaha Flips is a free card game for fun with friends. It's played for points only. Points have no cash value, can't be bought, sold or exchanged for anything, and there are no prizes.</p>
+  <label class="agchk"><input type="checkbox" id="agok"><span>I'm 21 or older, and I understand Omaha Flips is for entertainment only. I won't use it to bet money or anything of value.</span></label>
+  <button id="agin" class="primary" disabled>ENTER</button>
+</div></div>
+<script>(function(){var k='of-age1';var ok=false;try{ok=localStorage.getItem(k)==='1'}catch(e){}var g=document.getElementById('agegate');if(ok)return;g.hidden=false;document.documentElement.classList.add('gated');
+var c=document.getElementById('agok'),b=document.getElementById('agin');c.addEventListener('change',function(){b.disabled=!c.checked});
+b.addEventListener('click',function(){if(!c.checked)return;try{localStorage.setItem(k,'1')}catch(e){}g.hidden=true;document.documentElement.classList.remove('gated')})})()</script>
 <div class="lobby" id="lobby"><div class="lbox">
   <div class="fan"><div class="c back f1"></div><div class="c f2"><span>A</span><span class="s">♠</span></div><div class="c r f3"><span>A</span><span class="s">♥</span></div></div>
   <h1>Omaha Flips</h1>
@@ -679,7 +697,7 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
   <button class="alt wide" id="bclose">DONE</button>
 </div></div>
 <div class="wrap">
-  <div class="head appbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38f"/><stop offset=".5" stop-color="#efc35a"/><stop offset="1" stop-color="#b9811f"/></linearGradient><radialGradient id="lg2" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#25a05f"/><stop offset="1" stop-color="#083a21"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg2)" stroke="url(#lg1)" stroke-width="3"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#efc35a" stroke-opacity=".35" stroke-dasharray="3 4"/><g transform="translate(32 33) rotate(-12)"><rect x="-15" y="-19" width="22" height="31" rx="3.5" fill="#a8213a" stroke="#fff" stroke-width="2"/></g><g transform="translate(32 33) rotate(10)"><rect x="-7" y="-19" width="22" height="31" rx="3.5" fill="#fffdf8" stroke="#d9d2c0" stroke-width="1"/><path d="M4 -10 C4 -10 -3 -3 -3 1.5 C-3 4.5 0 6 2.5 4.3 L1.5 8 L6.5 8 L5.5 4.3 C8 6 11 4.5 11 1.5 C11 -3 4 -10 4 -10Z" fill="#15171b"/></g></svg><h1>Omaha Flips</h1></div><div class="hr"><span class="conn" id="conn">Solo mode</span><button class="ghost hide" id="inv">Invite</button><details class="menu" id="menu"><summary>Menu</summary><div class="pop"><button class="mitem" id="mset">Settings</button><button class="mitem" id="mhist">Hand history</button><button class="mitem" id="msettle">Settle up</button><button class="mitem mleave" id="mleave">Leave table</button></div></details></div></div>
+  <div class="head appbar"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38f"/><stop offset=".5" stop-color="#efc35a"/><stop offset="1" stop-color="#b9811f"/></linearGradient><radialGradient id="lg2" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#25a05f"/><stop offset="1" stop-color="#083a21"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg2)" stroke="url(#lg1)" stroke-width="3"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#efc35a" stroke-opacity=".35" stroke-dasharray="3 4"/><g transform="translate(32 33) rotate(-12)"><rect x="-15" y="-19" width="22" height="31" rx="3.5" fill="#a8213a" stroke="#fff" stroke-width="2"/></g><g transform="translate(32 33) rotate(10)"><rect x="-7" y="-19" width="22" height="31" rx="3.5" fill="#fffdf8" stroke="#d9d2c0" stroke-width="1"/><path d="M4 -10 C4 -10 -3 -3 -3 1.5 C-3 4.5 0 6 2.5 4.3 L1.5 8 L6.5 8 L5.5 4.3 C8 6 11 4.5 11 1.5 C11 -3 4 -10 4 -10Z" fill="#15171b"/></g></svg><h1>Omaha Flips</h1></div><div class="hr"><span class="conn" id="conn">Solo mode</span><button class="ghost hide" id="inv">Invite</button><details class="menu" id="menu"><summary>Menu</summary><div class="pop"><button class="mitem" id="mset">Settings</button><button class="mitem" id="mhist">Hand history</button><button class="mitem hide" id="msettle">Point totals</button><button class="mitem mleave" id="mleave">Leave table</button></div></details></div></div>
   <div class="set">
     <input id="me" maxlength="14" placeholder="Your name" aria-label="Your name">
     <button class="ghost" id="sit">Sit in</button>
@@ -692,7 +710,7 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
     <label>Hands <select id="rl"><option value="o">Use exactly 2</option><option value="a">Any cards</option></select></label>
     <label>Cards <select id="nc"><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
     <label id="npl"><span id="npt">Players</span> <select id="np"></select></label>
-  </div><div class="wgrow"><span class="wgl">Wager per hand</span><div class="wgb" id="wgb"><button data-w="0">Off</button><button data-w="5">$5</button><button data-w="10">$10</button><button data-w="15">$15</button><button data-w="20">$20</button><button data-w="c">Choose</button></div><div class="wgc hide" id="wgcw"><span>$</span><input id="wgc" type="number" inputmode="decimal" min="0" max="100000" step="1" placeholder="Amount" aria-label="Custom wager amount"><button id="wgok">Set</button></div></div><div class="wgrow"><span class="wgl">Bad beat jackpot (per player, per hand)</span><div class="wgb" id="jkb"><button data-w="0">Off</button><button data-w="1">$1</button><button data-w="2">$2</button><button data-w="5">$5</button><button data-w="10">$10</button><button data-w="c">Choose</button></div><div class="wgc hide" id="jkcw"><span>$</span><input id="jkc" type="number" inputmode="decimal" min="0" max="10000" step="1" placeholder="Amount" aria-label="Custom jackpot amount"><button id="jkok">Set</button></div>
+  </div><div class="wgrow"><span class="wgl">Points per hand</span><div class="wgb" id="wgb"><button data-w="0">Off</button><button data-w="5">5</button><button data-w="10">10</button><button data-w="15">15</button><button data-w="20">20</button><button data-w="c">Choose</button></div><div class="wgc hide" id="wgcw"><input id="wgc" type="number" inputmode="decimal" min="0" max="100000" step="1" placeholder="Amount" aria-label="Custom points amount"><span>pts</span><button id="wgok">Set</button></div></div><div class="wgrow"><span class="wgl">Bad beat jackpot (per player, per hand)</span><div class="wgb" id="jkb"><button data-w="0">Off</button><button data-w="1">1</button><button data-w="2">2</button><button data-w="5">5</button><button data-w="10">10</button><button data-w="c">Choose</button></div><div class="wgc hide" id="jkcw"><input id="jkc" type="number" inputmode="decimal" min="0" max="10000" step="1" placeholder="Amount" aria-label="Custom jackpot points"><span>pts</span><button id="jkok">Set</button></div>
 <label class="jkpr" id="jkprl">Progressive bad beat jackpot <select id="jkpr"><option value="1">Yes, it grows until hit</option><option value="0">No, only this hand</option></select></label>
 <p class="jknote">Hits when quad 7s or better loses. The whole jackpot goes to the player who lost.</p></div><div class="gsrow"><button class="go wide" id="shuf">SHUFFLE UP &amp; DEAL</button></div><p class="gnote" id="gnote">Settings change on the next deal. Shuffle up &amp; deal starts a fresh hand with them right now.</p></details>
   <div class="mini" id="mini" aria-label="Table"><div class="mrail"></div><div class="mfelt"><span class="flogo">OMAHA FLIPS</span></div><div class="tcenter"><div class="board" id="board"></div></div><div id="mseats"></div><div id="mfx"></div><div class="tmenu hide" id="tmenu"></div></div>
@@ -713,13 +731,13 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
       <p>Tap your card to squeeze it. Drag any edge or corner to peel, press and hold near the middle to tear out a dot, or turn it sideways. <b>Set aside</b> saves a card for later and <b>Slam it</b> throws it down when you think you've got the nuts.</p>
       <h4>Hands</h4>
       <p>Omaha rules: exactly 2 of your cards plus 3 from the board, unless Hands is set to Any cards. Gold-raised cards are the ones playing.</p>
-      <h4>Money and the jackpot</h4>
-      <p>Set a wager per hand and an optional bad beat jackpot (progressive keeps growing until it hits). Standings show what you're up or down on flips and on the jackpot separately, and <b>Menu → Settle up</b> works out who pays whom.</p>
+      <h4>Points and the jackpot</h4>
+      <p>Set points per hand and an optional bad beat jackpot (progressive keeps growing until it hits). Standings show how many points you're up or down on flips and on the jackpot separately. Omaha Flips is played for points only, never real money.</p>
       <h4>If someone drops</h4>
       <p>The table keeps going. Another phone takes over hosting, and if the host leaves mid-hand anyone can tap <b>Take over as host</b> to keep the hand going. Leaving the app and coming back puts you right back in your seat. Standings are saved on your phone.</p>
     </div>
   </details>
-  <footer class="copy">© November 2026 Omaha Flips. All rights reserved.</footer>
+  <footer class="copy">For fun only. Points have no cash value and can't be bought, sold or exchanged for anything. No real-money play.<br>© November 2026 Omaha Flips. All rights reserved.</footer>
 </div>
 <div class="sqz hide" id="sqz"><div class="sqbox"><div class="sqctx" id="sqctx"></div><p class="sqlab" id="sqlab"></p><div class="big" id="big"></div><div id="sqctl"><div class="row sm3"><button class="alt" id="sqrot">TURN SIDEWAYS</button><button class="alt" id="sqaside">SET ASIDE</button><button class="alt" id="sqclose">PUT IT BACK</button></div><div class="row"><button class="alt slamb" id="sqslam">SLAM IT<small>got the nuts?</small></button><button class="go" id="sqflip">FLIP IT</button></div></div><p class="sqhint" id="sqhint"></p></div></div>
 <div class="spy hide" id="spy"><p class="sqlab" id="spylab"></p><div class="big sm" id="spybig"></div></div>
@@ -734,11 +752,11 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
   <div class="srow"><div><b>Four-colour deck</b><small>Diamonds blue, clubs green. Easier to read suits at a glance</small></div><button class="tog" id="tfc" role="switch"></button></div>
   <div class="srow"><div><b>Layout</b></div><select id="lay"><option value="classic">Classic</option><option value="big">Big cards</option><option value="compact">Compact</option></select></div>
   <div class="srow"><div><b>Felt</b></div><select id="th"><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black &amp; gold</option><option value="red">Burgundy</option></select></div>
-  <div class="sbtns"><button class="ghost" id="shist">Hand history</button><button class="ghost" id="ssettle">Settle up</button></div>
+  <div class="sbtns"><button class="ghost" id="shist">Hand history</button><button class="ghost hide" id="ssettle">Point totals</button></div>
   <div class="sinst"><b>Install as an app</b><p>iPhone: Share, then Add to Home Screen. Android: the ⋮ menu, then Install app or Add to Home screen. It opens full screen like a regular app.</p></div>
 </div></div>
 <div class="modal hide" id="histm" role="dialog" aria-modal="true" aria-labelledby="histt"><div class="mbox wide"><div class="mhead"><h3 id="histt">Hand history</h3><button class="ghost" data-close>Done</button></div><div id="histl"></div></div></div>
-<div class="modal hide" id="setlm" role="dialog" aria-modal="true" aria-labelledby="setlt"><div class="mbox"><div class="mhead"><h3 id="setlt">Settle up</h3><button class="ghost" data-close>Done</button></div><div id="setll"></div></div></div>
+<div class="modal hide" id="setlm" role="dialog" aria-modal="true" aria-labelledby="setlt"><div class="mbox"><div class="mhead"><h3 id="setlt">Point totals</h3><button class="ghost" data-close>Done</button></div><div id="setll"></div></div></div>
 <div class="bar">
   <div class="row"><button class="go" id="go">DEAL</button><button class="alt" id="auto">RUN IT OUT</button></div>
   <div class="row" id="rxrow"></div>
@@ -1744,7 +1762,7 @@ $('seats').addEventListener('click',e=>{
 $('md').addEventListener('change',()=>store.set('of-md',$('md').value));
 $('rl').addEventListener('change',()=>store.set('of-rl',$('rl').value));
 let wager=+store.get('of-wg',0)||0;
-const money=v=>{const a=Math.abs(v),s=Number.isInteger(a)?a.toString():a.toFixed(2);return(v<0?'−$':'$')+s};
+const money=v=>{const a=Math.abs(v),s=Number.isInteger(a)?a.toString():a.toFixed(2);return(v<0?'−':'')+s+(a===1?' pt':' pts')}; /* points only, never real money */
 function wgUI(){const pre=[0,5,10,15,20];$('wgb').querySelectorAll('button').forEach(b=>{const w=b.dataset.w;b.classList.toggle('on',w==='c'?!pre.includes(wager):+w===wager)});if(!pre.includes(wager)){$('wgc').value=wager;$('wgcw').classList.remove('hide');$('wgb').querySelector('[data-w=c]').textContent='Choose: '+money(wager)}else $('wgb').querySelector('[data-w=c]').textContent='Choose'}
 function setWager(v){v=Math.round(Math.max(0,Math.min(100000,+v||0))*100)/100;wager=v;store.set('of-wg',v);wgUI();gsum();if(G&&(G.n<4||(G.m==='f'&&FD&&!FD.done))){$('gs').classList.add('changed');$('gnote').textContent='New settings kick in on the next deal. Tap Shuffle up & deal to scrap this hand and start fresh now.'}}
 $('wgb').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;if(b.dataset.w==='c'){$('wgcw').classList.remove('hide');$('wgc').focus();return}$('wgcw').classList.add('hide');setWager(+b.dataset.w)});
@@ -1773,7 +1791,7 @@ function settleJackpot(g,vals,winIdx,W){
 /* each player puts in the wager; the winner takes the pot, a chop splits it */
 function score(W,who,winIdx,wg){const n=who.length,pot=wg*n,share=winIdx.length?Math.round(pot/winIdx.length*100)/100:0;
   who.forEach((nm,i)=>{const r=(W[nm]||[0,0,0,0]).slice();while(r.length<4)r.push(0);const won=winIdx.includes(i);if(!won)r[2]++;else if(winIdx.length>1)r[1]++;else r[0]++;r[3]=Math.round((r[3]+(won?share:0)-wg)*100)/100;W[nm]=r});return W}
-function gsum(){const t=(id)=>{const el=$(id);return el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''};$('gsum').textContent=[t('md'),t('nc')+' cards',wager?money(wager)+' a hand':'No wager',jkAmt?($('jkpr').value==='1'?'Progressive bad beat jackpot ':'Bad beat jackpot ')+money(jkAmt):'',t('wb'),t('rl'),'Watch peels '+t('wp').toLowerCase(),$('fo').value==='1'?'Free peeling':'Beat the last hand'].filter(Boolean).join(' · ')}
+function gsum(){const t=(id)=>{const el=$(id);return el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''};$('gsum').textContent=[t('md'),t('nc')+' cards',wager?money(wager)+' a hand':'No points',jkAmt?($('jkpr').value==='1'?'Progressive bad beat jackpot ':'Bad beat jackpot ')+money(jkAmt):'',t('wb'),t('rl'),'Watch peels '+t('wp').toLowerCase(),$('fo').value==='1'?'Free peeling':'Beat the last hand'].filter(Boolean).join(' · ')}
 wgUI();jkUI();
 ['md','nc','wb','rl','np','wp','fo'].forEach(id=>$(id).addEventListener('change',()=>{gsum();if(G&&G.n<4||(G&&G.m==='f'&&FD&&!FD.done)){$('gs').classList.add('changed');$('gnote').textContent='New settings kick in on the next deal. Tap Shuffle up & deal to scrap this hand and start fresh now.'}}));gsum();
 $('shuf').addEventListener('click',()=>{
@@ -1807,10 +1825,10 @@ function vibe(p){if(prefs.vib)try{navigator.vibrate&&navigator.vibrate(p)}catch(
 /* ---------- settle up: fewest payments that zero everyone's net ---------- */
 function renderSettle(){
   const st=G&&validSt(G.st)?G.st:loadSt();const bal=Object.entries(st).map(([k,v])=>({k,n:Math.round((v[3]||0)*100)/100})).filter(x=>x.n);
-  if(!bal.length){$('setll').innerHTML='<p class="empty">Nothing to settle. Set a wager per hand in Game settings to track money.</p>';return}
+  if(!bal.length){$('setll').innerHTML='<p class="empty">No points yet. Set points per hand in Game settings to keep score.</p>';return}
   const cr=bal.filter(x=>x.n>0).sort((a,b)=>b.n-a.n),db=bal.filter(x=>x.n<0).map(x=>({k:x.k,n:-x.n})).sort((a,b)=>b.n-a.n);const out=[];
   let i=0,j=0;while(i<db.length&&j<cr.length){const a=Math.min(db[i].n,cr[j].n);if(a>=0.01)out.push([db[i].k,cr[j].k,Math.round(a*100)/100]);db[i].n-=a;cr[j].n-=a;if(db[i].n<0.005)i++;if(cr[j].n<0.005)j++}
-  $('setll').innerHTML=out.map(([f,t,a])=>`<div class="pay"><span>${esc(f)} pays ${esc(t)}</span><b>${money(a)}</b></div>`).join('')+'<p class="sinst">Based on the Net column in Standings, including bad beat jackpot payouts.</p>';
+  $('setll').innerHTML=out.map(([f,t,a])=>`<div class="pay"><span>${esc(f)} → ${esc(t)}</span><b>${money(a)}</b></div>`).join('')+'<p class="sinst">Points that would move to even out the Net column in Standings, including bad beat jackpots. For fun only.</p>';
 }
 /* ---------- hand history (kept on this phone, last 30 hands per table) ---------- */
 const histKey=()=>'of-hist'+(window.OF_TABLE?'-'+window.OF_TABLE:'');let histSeen=new Set();
@@ -1891,7 +1909,13 @@ const subs=new Map(); // topic -> handler
 function vlen(n){const o=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128;o.push(b)}while(n>0);return o}
 function str(s){const b=enc.encode(s);return[b.length>>8,b.length&255,...b]}
 function pkt(h,body){const a=new Uint8Array(1+vlen(body.length).length+body.length);const l=vlen(body.length);a[0]=h;a.set(l,1);a.set(body,1+l.length);return a}
-function send(a){try{if(ws&&ws.readyState===1)ws.send(a)}catch(e){}}
+function send(a){try{if(ws&&ws.readyState===1){ws.send(a);return}}catch(e){}
+  /* socket died without telling us (phone slept, app switched, page restored from cache): reconnect */
+  if(ready||(ws&&ws.readyState>1))fail()}
+function heal(){if(ws&&ws.readyState===1)return;if(ready||(ws&&ws.readyState>1)||(!ws&&!retryT)){ready=false;try{ws&&ws.close()}catch(e){}ws=null;clearTimeout(retryT);retryT=null;open()}}
+setInterval(heal,4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)heal()});
+window.addEventListener('online',heal);window.addEventListener('pageshow',heal);
 function subPkt(t){const id=pid++&65535||1;return pkt(0x82,new Uint8Array([id>>8,id&255,...str(t),0]))}
 function open(){
   clearTimeout(retryT);clearTimeout(connT);
@@ -1984,6 +2008,8 @@ class RelayPeer{
 window.Peer=RelayPeer;
 })();
 
+/* Safari can bring back a frozen copy of the page with dead connections: start it fresh instead */
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 try{history.scrollRestoration='manual'}catch(e){}
 function toTop(){try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),350)}
 window.addEventListener('pageshow',()=>{if(!document.body.classList.contains('locked'))window.scrollTo(0,0)});
