@@ -730,6 +730,7 @@ html.tablev #sweat{display:none}
 .sqlab{margin:0 0 4px!important;font-size:12px!important}
 .pip{transform:translate(-50%,-50%) rotate(var(--rv,0deg))}
 .face.ph .pip{transform:translate(-50%,-50%) rotate(var(--rh,0deg))}
+.face{isolation:isolate}.face .ixs{z-index:2}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1065,6 +1066,7 @@ function refresh(){
   try{ensureSeat()}catch(e){}
   try{renderChat()}catch(e){}
   G=pickState();
+  if(room&&G&&Array.isArray(G.who)&&!Array.isArray(G.ss)&&(!G.pp||G.pp.includes('me')))G=null; /* stale solo hand at a table */
   try{joinWatch()}catch(e){}
   try{$('mini').classList.toggle('live',!!(G&&Array.isArray(G.h)&&G.h.length))}catch(e){}
   const iDeal=!!mine;
@@ -1673,12 +1675,12 @@ function courtArt(r,sy,red){
     <rect x="29" y="25" width="6" height="6" fill="${SK}"/>
     <ellipse cx="32" cy="19" rx="7.2" ry="8.6" fill="${SK}" stroke="${K}" stroke-width=".6"/>
     <path d="M28.5 17.5 h2 M33.5 17.5 h2" stroke="${K}" stroke-width=".9"/><path d="M32 18.5 L31 22 L32.5 22" stroke="${K}" stroke-width=".5" fill="none"/><path d="M30 24.5 Q32 25.5 34 24.5" stroke="${R}" stroke-width=".7" fill="none"/>
-    ${hair}${crown}${item}<text x="7.5" y="7" font-size="8" fill="${sc}" font-family="Inter,sans-serif" text-anchor="middle" transform="rotate(180 7.5 4.3)">${sy}</text>`;
+    ${hair}${crown}${item}`;
   return`<svg viewBox="0 0 64 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><rect width="64" height="100" fill="#fbf7ec"/><g>${half}</g><g transform="rotate(180 32 50)">${half}</g><path d="M0 52 L64 48" stroke="${K}" stroke-width=".8"/></svg>`;
 }
 function bigFace(t){
   const x=P(t),red=x.s==='h'||x.s==='d',sy=SY[x.s],r=rn(x.r);
-  const cs=x.r>10&&x.r<14;const idx=`<div class="ix tl"><b>${r}</b></div>${cs?'':`<div class="ixs tl">${sy}</div>`}<div class="ix br"><b>${r}</b></div>${cs?'':`<div class="ixs br">${sy}</div>`}`;
+  const cs=false; /* face cards: the suit lives in the corner index, outside the picture, so a side peel can't catch it */const idx=`<div class="ix tl"><b>${r}</b></div>${cs?'':`<div class="ixs tl">${sy}</div>`}<div class="ix br"><b>${r}</b></div>${cs?'':`<div class="ixs br">${sy}</div>`}`;
   let mid;
   if(x.r===14)mid=`<div class="ace">${sy}</div>`;
   else if(x.r>10)mid=`<div class="court">${courtArt(x.r,sy,red)}</div>`;
@@ -2178,6 +2180,8 @@ function newCode(){let c='';for(let i=0;i<4;i++)c+=CODECH[Math.floor(Math.random
 function lerr(t){$('lerr').textContent=t||''}
 function setConn(t){if(t)$('conn').textContent=t}
 function goLive(){
+  /* a solo practice hand can't carry over to a table: its seats are bots and 'me', not real players */
+  try{if(mine&&mine.g&&!Array.isArray(mine.g.ss)){mine=null;G=null;clearTimeout(botT);botT=null;clearTimeout(autoNextT);autoNextT=null;FD=null}}catch(e){}
   window.OF_TABLE=code;room=mkRoom();fillNp();
   const sv=store.get('of-sess-'+code,null);
   try{restoreSession(sv)}catch(e){}
