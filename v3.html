@@ -730,7 +730,7 @@ html.tablev #sweat{display:none}
 .sqlab{margin:0 0 4px!important;font-size:12px!important}
 .pip{transform:translate(-50%,-50%) rotate(var(--rv,0deg))}
 .face.ph .pip{transform:translate(-50%,-50%) rotate(var(--rh,0deg))}
-.face{isolation:isolate}.face .ixs{z-index:2}
+.csuit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20cqw;height:20cqw;border-radius:50%;background:#fbf7ec;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:13cqw;line-height:1}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1680,10 +1680,10 @@ function courtArt(r,sy,red){
 }
 function bigFace(t){
   const x=P(t),red=x.s==='h'||x.s==='d',sy=SY[x.s],r=rn(x.r);
-  const cs=false; /* face cards: the suit lives in the corner index, outside the picture, so a side peel can't catch it */const idx=`<div class="ix tl"><b>${r}</b></div>${cs?'':`<div class="ixs tl">${sy}</div>`}<div class="ix br"><b>${r}</b></div>${cs?'':`<div class="ixs br">${sy}</div>`}`;
+  const cs=x.r>10&&x.r<14; /* face cards: no suit by the rank; it sits in the middle of the picture, so only a deep peel shows it */const idx=`<div class="ix tl"><b>${r}</b></div>${cs?'':`<div class="ixs tl">${sy}</div>`}<div class="ix br"><b>${r}</b></div>${cs?'':`<div class="ixs br">${sy}</div>`}`;
   let mid;
   if(x.r===14)mid=`<div class="ace">${sy}</div>`;
-  else if(x.r>10)mid=`<div class="court">${courtArt(x.r,sy,red)}</div>`;
+  else if(x.r>10)mid=`<div class="court">${courtArt(x.r,sy,red)}<span class="csuit">${sy}</span></div>`;
   else mid=PIPS[x.r].map(([px,py])=>{
     /* every pip points its base (the part ♠/♣ and ♥/♦ share) at the nearest edge you can peel from,
        so a thin peel shows the stem or the point first and the suit only shows as you keep going */
