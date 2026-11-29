@@ -953,7 +953,7 @@ function pickState(){
   return null;
 }
 function takeOver(){if(!G||!G.orphan)return;const g={...G};delete g.orphan;g.dl=myName||'Dealer';if(!Array.isArray(g.fb)){flash('This hand can’t be continued. Deal a new one.');return}mine={board:g.fb.slice(),g};publish();flash('You took over dealing this hand');refresh()}
-function publish(){if(room&&mine)room.presence({g:mine.g}).catch(()=>{})}
+function publish(){if(room&&mine){room.presence({g:mine.g}).catch(()=>{});try{saveSession()}catch(e){}}}
 function seatClaims(){
   const arr=Array(9).fill(null);
   const cand=peers.filter(p=>p.kind==='viewer'&&p.presence&&p.presence.sit&&Number.isInteger(p.presence.seat)&&p.presence.seat>=0&&p.presence.seat<9&&typeof p.presence.nm==='string'&&p.presence.nm.trim()).sort((a,b)=>a.peer<b.peer?-1:1);
@@ -1170,8 +1170,10 @@ function drawStats(st){
 }
 /* ---------- sweat flips ---------- */
 let peekOn=false;
-function restoreSession(sv){if(!sv)return;if(sv.fl&&typeof sv.fl.e==='number'&&Array.isArray(sv.fl.o))myFlips=sv.fl;if(sv.as&&typeof sv.as.e==='number'&&Array.isArray(sv.as.l))myAside=sv.as;setTimeout(()=>{if(room)room.presence({fl:myFlips,as:myAside}).catch(()=>{})},0)}
-let sessT=null;function saveSession(){if(!room||!window.OF_TABLE)return;clearTimeout(sessT);sessT=setTimeout(()=>{const me=peers.find(p=>p.peer===myPeer);store.set('of-sess-'+window.OF_TABLE,{seat:me&&me.presence&&Number.isInteger(me.presence.seat)?me.presence.seat:null,fl:myFlips,as:myAside})},400)}let myAside={e:0,l:[]},soloAside={e:0,s:{}};
+function restoreSession(sv){if(!sv)return;
+  /* you were dealing: bring the hand back so the table can carry on */
+  if(sv.mg&&!mine&&Array.isArray(sv.mg.who)&&Array.isArray(sv.mg.ss)&&Array.isArray(sv.mg.fb))mine={board:sv.mg.fb.slice(),g:sv.mg};if(sv.fl&&typeof sv.fl.e==='number'&&Array.isArray(sv.fl.o))myFlips=sv.fl;if(sv.as&&typeof sv.as.e==='number'&&Array.isArray(sv.as.l))myAside=sv.as;setTimeout(()=>{if(room)room.presence({fl:myFlips,as:myAside,...(mine?{g:mine.g}:{})}).catch(()=>{})},0)}
+let sessT=null;function saveSession(){if(!room||!window.OF_TABLE)return;clearTimeout(sessT);sessT=setTimeout(()=>{const me=peers.find(p=>p.peer===myPeer);store.set('of-sess-'+window.OF_TABLE,{seat:me&&me.presence&&Number.isInteger(me.presence.seat)?me.presence.seat:null,fl:myFlips,as:myAside,mg:mine&&mine.g||null})},400)}let myAside={e:0,l:[]},soloAside={e:0,s:{}};
 function asideFor(g,i){const n=g.h[i].length;const ok=o=>Array.isArray(o)&&o.length<=n&&o.every(x=>Number.isInteger(x)&&x>=0&&x<n);
   if(!room)return soloAside.e===g.e&&soloAside.s[i]?soloAside.s[i]:[];const pp=g.pp&&g.pp[i];if(!pp)return[];
   if(pp===myPeer)return myAside.e===g.e?myAside.l:[];const p=peers.find(x=>x.peer===pp);const a=p&&p.presence&&p.presence.as;return a&&a.e===g.e&&ok(a.l)?a.l:[]}
@@ -2078,6 +2080,7 @@ class Broker{
 const BR=BROKERS.map(u=>new Broker(u));
 const anyReady=()=>BR.some(b=>b.ready);
 function healAll(){BR.forEach(b=>b.heal())}
+window.RelayHeal=healAll;
 setInterval(healAll,4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)healAll()});
 window.addEventListener('online',healAll);window.addEventListener('pageshow',healAll);
@@ -2197,9 +2200,9 @@ function goLive(){
 function makeIdentity(cb,tries=0){
   if(typeof Peer==='undefined'){lerr('Could not load the connection library. Check your internet and reload.');return}
   const saved=store.get('of-id-'+code,null);
-  const p=(saved&&tries<4)?new Peer(saved):new Peer();
+  const p=(saved&&tries<4)?new Peer(saved):new Peer();pendingId=p;
   let ok=false;
-  p.on('open',id=>{if(ok)return;ok=true;peer=p;myId=id;store.set('of-id-'+code,id);hookCalls(p);cb()});
+  p.on('open',id=>{if(ok||p!==pendingId&&pendingId)return;ok=true;pendingId=null;peer=p;myId=id;store.set('of-id-'+code,id);hookCalls(p);cb()});
   p.on('error',e=>{
     if(!ok&&e&&e.type==='unavailable-id'){try{p.destroy()}catch(_){}setTimeout(()=>makeIdentity(cb,tries+1),1500);return}
     if(e&&e.type==='peer-unavailable'&&connecting){const c=connecting;connecting=null;c.fail()}
@@ -2253,7 +2256,12 @@ function joinScan(from,to,first){
       if(!room&&joinTok===myTok&&Date.now()-joinStart<120000){lerr('Looking for table '+code+'… The host needs Omaha Flips open on their screen'+(Date.now()-joinStart>20000?'. Still nothing? Ask them to reopen it, or tap Start a new game instead.':'. Keep this open, it joins automatically.'));setTimeout(()=>{if(!room&&joinTok===myTok)joinScan(0,6,true)},1500)}
       else if(!room&&joinTok===myTok)lerr('No table found with code '+code+'. Make sure the host has Omaha Flips open, then tap Join again.')}else{setConn('Reconnecting…');clearTimeout(retryT);retryT=setTimeout(()=>joinScan(gen,gen+2),2500)}return}
     const cur=g++;tryHost(cur,first?5000:4000,c=>adoptHostConn(c,cur),next)};
-  next();
+  /* ask every generation of the table's host at once instead of one by one (was up to 35 seconds) */
+  const gens=[];for(let k=from;k<=to;k++)gens.push(k);let left=gens.length,won=false;const cs=[];
+  const t=setTimeout(()=>{if(won)return;won=true;cs.forEach(c=>{try{c.close()}catch(e){}});g=to+1;next()},first?3500:3000);
+  gens.forEach(k=>{let c;try{c=peer.connect(hostIdFor(k),{reliable:true})}catch(e){return}cs.push(c);
+    c.on('open',()=>{if(won||joinTok!==myTok||room&&hostConn){try{c.close()}catch(e){}return}won=true;clearTimeout(t);cs.forEach(o=>{if(o!==c)try{o.close()}catch(e){}});adoptHostConn(c,k)});
+    c.on('error',()=>{})});
 }
 function hostLost(){
   hostConn=null;setConn('Reconnecting…');clearTimeout(failT);
@@ -2271,7 +2279,11 @@ const sheetShown=new Set();
 $('bnewj').addEventListener('click',()=>{try{sessionStorage.setItem('of-autostart','1')}catch(e){}location.href=location.pathname});
 setTimeout(()=>{let f=null;try{f=sessionStorage.getItem('of-autostart');sessionStorage.removeItem('of-autostart')}catch(e){}if(f&&!room&&needName())startTable()},300);
 function startTable(){code=newCode();lerr('Opening a table…');lastList=[];makeIdentity(()=>becomeHost(0,true))}
-function joinTable(c){joinTok++;joinStart=Date.now();code=c.toUpperCase();lerr('Connecting to table '+code+'…');const jt=joinTok;setTimeout(()=>{if(!room&&joinTok===jt&&/Connecting/.test($('lerr').textContent))lerr('Still connecting to '+code+'… If it doesn\'t open, tap Start a new game instead.')},3000);const go=()=>joinScan(0,6,true);if(peer&&myId)go();else makeIdentity(go)}
+function joinTable(c){joinTok++;joinStart=Date.now();code=c.toUpperCase();lerr('Connecting to table '+code+'…');const jt=joinTok;setTimeout(()=>{if(!room&&joinTok===jt&&/Connecting/.test($('lerr').textContent))lerr('Still connecting to '+code+'… If it doesn\'t open, tap Start a new game instead.')},3000);const go=()=>{if(joinTok===jt)joinScan(0,6,true)};if(peer&&myId)go();else makeIdentity(go);
+  /* if the connection itself hasn't come up, start it again with a fresh identity instead of waiting forever */
+  const wd=n=>setTimeout(()=>{if(room||joinTok!==jt||(peer&&myId))return;try{pendingId&&pendingId.destroy()}catch(e){}pendingId=null;try{window.RelayHeal&&RelayHeal()}catch(e){}
+    lerr('Reconnecting to table '+code+'…');makeIdentity(go,9);if(n<5)wd(n+1)},7000);wd(0)}
+let pendingId=null;
 function inviteLink(){return location.href.split('#')[0]+'#'+code}
 function openSheet(){$('scode').textContent=code;$('slink').textContent=inviteLink();try{$('bsms').href=smsHref()}catch(e){}$('sheet').classList.remove('hide')}
 $('inv').addEventListener('click',openSheet);
@@ -2306,7 +2318,7 @@ $('bothj').addEventListener('click',()=>{joinTok++;code='';try{history.replaceSt
 $('bsolo').addEventListener('click',()=>{const n=$('lname').value.trim();if(n){myName=n.slice(0,14);store.set('of-name',myName);$('me').value=myName}$('lobby').classList.add('hide');refresh();toTop()});
 {const h=(location.hash||'').replace('#','').toUpperCase();if(/^[A-Z0-9]{4}$/.test(h)){code=h;$('lcode').textContent=h;$('ljoin').classList.remove('hide');$('lstart').classList.add('hide');
   /* coming back to a table you were at: rejoin straight away */
-  if(myName&&store.get('of-id-'+h,null)){lerr('Rejoining table '+h+'…');setTimeout(()=>{if(!room){joinTable(h);let mine=false;try{mine=sessionStorage.getItem('of-hosting')===h}catch(e){}if(!mine)autoTok=joinTok}},300) /* this tab was hosting it a moment ago (reload/app switch): reopen automatically */}}}
+  if(myName&&store.get('of-id-'+h,null)){lerr('Rejoining table '+h+'…');setTimeout(()=>{if(!room){joinTable(h);let mine=false;try{mine=sessionStorage.getItem('of-hosting')===h}catch(e){}const live=+store.get('of-live-'+h,0)||0;if(Date.now()-live<6*3600e3)mine=true;if(!mine)autoTok=joinTok}},300) /* you were at this table in the last few hours: if nobody's hosting it, your phone picks it back up */ /* this tab was hosting it a moment ago (reload/app switch): reopen automatically */}}}
 
 refresh();
 $('rxrow').insertAdjacentHTML('afterbegin','<button class="rxb vcb hide" id="vc">JOIN VOICE CHAT</button><button class="rxb vcb mt hide" id="mute">MUTE</button>');
@@ -2356,6 +2368,15 @@ function rehost(){if(rehosting||!isHost)return;rehosting=true;
   hp.on('error',e=>{if(done)return;rehosting=false;try{hp.destroy()}catch(_){}});
   hp.on('disconnected',()=>{setTimeout(()=>{try{if(!hp.destroyed&&hp.disconnected)hp.reconnect()}catch(e){}},500)});
   setTimeout(()=>{if(!done){rehosting=false;try{hp.destroy()}catch(_){}}},10000)}
+/* two phones can briefly both think they're hosting (one reloaded while the other took over).
+   The newer generation wins: an older host checks for a newer one and joins it as a player. */
+function mergeCheck(){if(!isHost||!peer||peer.destroyed||mergeCheck.busy)return;mergeCheck.busy=true;const g0=gen,cs=[];let done=false;
+  const end=()=>{if(done)return;done=true;cs.forEach(c=>{try{c.close()}catch(e){}});mergeCheck.busy=false};setTimeout(end,2500);
+  [g0+1,g0+2,g0+3].forEach(k=>{let c;try{c=peer.connect(hostIdFor(k),{reliable:true})}catch(e){return}cs.push(c);
+    c.on('open',()=>{if(done||!isHost||gen!==g0){try{c.close()}catch(e){}return}done=true;cs.forEach(o=>{if(o!==c)try{o.close()}catch(e){}});mergeCheck.busy=false;
+      const hp=hostPeer;isHost=false;hostPeer=null;try{for(const x of conns.values())try{x.close()}catch(e){}}catch(e){}try{hp&&hp.destroy()}catch(e){}
+      adoptHostConn(c,k);flash('Back at the table')});c.on('error',()=>{})})}
+setInterval(()=>{try{mergeCheck()}catch(e){}},5000);
 function hostWatch(){if(!isHost)return;const hp=hostPeer;
   if(!hp||hp.destroyed){rehost();return}
   if(hp.disconnected){if(!hp._rc){hp._rc=Date.now();try{hp.reconnect()}catch(e){}}else if(Date.now()-hp._rc>7000)rehost()}else hp._rc=0;
@@ -2372,6 +2393,11 @@ function voiceToast(nm){const el=$('vtoast');if(!el)return;
   const b=$('vtjoin');if(b)b.onclick=e=>{e.stopPropagation();el.classList.add('hide');$('vc').click()}}
 peersHandlers.push(ch=>{if(ch&&ch.peers)peers=ch.peers;const now=new Map(peers.filter(p=>!p.isMe&&p.presence&&p.presence.vc===1).map(p=>[p.peer,p.presence.nm||'Someone']));
   if(vcPrev)for(const [id,nm] of now)if(!vcPrev.has(id))voiceToast(nm);vcPrev=now});
+
+/* keep a note of the table you're at, so coming back to it later reopens it */
+setInterval(()=>{try{if(room&&code)store.set('of-live-'+code,Date.now())}catch(e){}},5000);
+/* back from another app while still trying to join: try again straight away */
+document.addEventListener('visibilitychange',()=>{if(document.hidden||room||!code)return;if(!$('ljoin').classList.contains('hide')&&/onnect|ooking/.test($('lerr').textContent))joinTable(code)});
 }
 </script>
 </body>
