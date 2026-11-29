@@ -715,6 +715,7 @@ html.tablev .mini.live .mcenter{display:none}
 html.tablev .mini{margin-bottom:40px}
 html.tablev #sweat{display:none}
 .tvh.up em{top:auto;bottom:100%;margin:0 0 3px}
+.fcnote{color:var(--gold)!important;margin-top:3px}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -818,7 +819,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
   <div class="srow"><div><b>Volume</b><small>How loud the sound effects are</small></div><input type="range" id="tvol" min="0" max="100" step="5" aria-label="Sound effects volume"></div>
   <div class="srow"><div><b>Vibration</b><small>Buzz on slams, throws and your turn (Android)</small></div><button class="tog" id="tvib" role="switch"></button></div>
   <div class="srow"><div><b>Auto next hand</b><small>When you deal, the next hand deals itself after a short countdown</small></div><button class="tog" id="tauto" role="switch"></button></div>
-  <div class="srow"><div><b>Four-colour deck</b><small>Diamonds blue, clubs green. Easier to read suits at a glance</small></div><button class="tog" id="tfc" role="switch"></button></div>
+  <div class="srow"><div><b>Four-colour deck</b><small>Diamonds blue, clubs green. Easier to read suits at a glance</small><small class="fcnote">For max sweat, keep this off: the colours give the suit away when you peel</small></div><button class="tog" id="tfc" role="switch"></button></div>
   <div class="srow"><div><b>Layout</b></div><select id="lay"><option value="classic">Classic</option><option value="big">Big cards</option><option value="compact">Compact</option></select></div>
   <div class="srow"><div><b>Felt</b></div><select id="th"><option value="green">Green</option><option value="blue">Blue</option><option value="black">Black &amp; gold</option><option value="red">Burgundy</option></select></div>
   <div class="sbtns"><button class="ghost" id="shist">Hand history</button><button class="ghost hide" id="ssettle">Point totals</button></div>
