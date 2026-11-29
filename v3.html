@@ -728,6 +728,8 @@ html.tablev #sweat{display:none}
 .sqbeat{font-size:12.5px!important;padding:3px 10px!important}
 .sqme{font-size:11.5px!important}
 .sqlab{margin:0 0 4px!important;font-size:12px!important}
+.pip{transform:translate(-50%,-50%) rotate(var(--rv,0deg))}
+.face.ph .pip{transform:translate(-50%,-50%) rotate(var(--rh,0deg))}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1683,8 +1685,11 @@ function bigFace(t){
   else mid=PIPS[x.r].map(([px,py])=>{
     /* every pip points its base (the part ♠/♣ and ♥/♦ share) at the nearest edge you can peel from,
        so a thin peel shows the stem or the point first and the suit only shows as you keep going */
-    const rot=px<.3?90:px>.7?-90:py<.2?180:py>.8?0:(py>.5?0:180); /* side columns point at the side edge, the middle column at top/bottom */
-    return`<span class="pip" style="left:${24+px*52}%;top:${18+py*64}%;transform:translate(-50%,-50%) rotate(${rot}deg)">${sy}</span>`}).join('');
+    /* two layouts, picked by the edge you grab (the face is hidden until then):
+       peeling top/bottom: every pip's shared base faces the nearer of top/bottom
+       peeling a side: the side columns face their side edge */
+    const rv=py>.5?0:180,rh=px<.3?90:px>.7?-90:rv;
+    return`<span class="pip" style="left:${24+px*52}%;top:${18+py*64}%;--rv:${rv}deg;--rh:${rh}deg">${sy}</span>`}).join('');
   return`<div class="face ${red?'r':''} s${x.s}">${idx}${mid}</div><div class="shd"></div><div class="shade"><div class="cov2"></div><div class="tear"></div><div class="curl"></div></div>`;
 }
 /* geometry: grab point A on the edge, drag to B; the card folds along a line across AB and lifts the part near A */
@@ -1733,7 +1738,10 @@ function band(el,f0,f1,n,w){
   else{el.style.width=len.toFixed(1)+'px';el.style.height=w.toFixed(1)+'px';el.style.transform=`translate(${f0.x.toFixed(1)}px,${f0.y.toFixed(1)}px) rotate(${ang}rad)`}
   el.style.display='block';
 }
-function setPeel(box,an,bn){
+function pipMode(box,an){try{const f=box.querySelector('.face');if(!f||!an)return;const W=box.clientWidth,H=box.clientHeight,a={x:an[0]*W,y:an[1]*H},n=inward(a,W,H);
+  /* a side grab turns the side columns; top, bottom and corners use the top/bottom layout */
+  f.classList.toggle('ph',Math.abs(n.x)>Math.abs(n.y)+.01)}catch(e){}}
+function setPeel(box,an,bn){pipMode(box,an);
   const c=box.querySelector('.cov2'),cu=box.querySelector('.curl'),sh=box.querySelector('.shd');if(!c)return null;const W=box.clientWidth,H=box.clientHeight;
   const g=peelGeom(W,H,an,bn);
   if(!g){box._peel=null;applyClip(box);if(cu)cu.style.display='none';if(sh)sh.style.display='none';return null}
