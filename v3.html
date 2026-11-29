@@ -1657,7 +1657,7 @@ function courtArt(r,sy,red){
     <rect x="29" y="25" width="6" height="6" fill="${SK}"/>
     <ellipse cx="32" cy="19" rx="7.2" ry="8.6" fill="${SK}" stroke="${K}" stroke-width=".6"/>
     <path d="M28.5 17.5 h2 M33.5 17.5 h2" stroke="${K}" stroke-width=".9"/><path d="M32 18.5 L31 22 L32.5 22" stroke="${K}" stroke-width=".5" fill="none"/><path d="M30 24.5 Q32 25.5 34 24.5" stroke="${R}" stroke-width=".7" fill="none"/>
-    ${hair}${crown}${item}<text x="5" y="9" font-size="8" fill="${sc}" font-family="Inter,sans-serif">${sy}</text>`;
+    ${hair}${crown}${item}<text x="7.5" y="7" font-size="8" fill="${sc}" font-family="Inter,sans-serif" text-anchor="middle" transform="rotate(180 7.5 4.3)">${sy}</text>`;
   return`<svg viewBox="0 0 64 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><rect width="64" height="100" fill="#fbf7ec"/><g>${half}</g><g transform="rotate(180 32 50)">${half}</g><path d="M0 52 L64 48" stroke="${K}" stroke-width=".8"/></svg>`;
 }
 function bigFace(t){
@@ -1666,7 +1666,11 @@ function bigFace(t){
   let mid;
   if(x.r===14)mid=`<div class="ace">${sy}</div>`;
   else if(x.r>10)mid=`<div class="court">${courtArt(x.r,sy,red)}</div>`;
-  else mid=PIPS[x.r].map(([px,py])=>`<span class="pip" style="left:${24+px*52}%;top:${18+py*64}%;transform:translate(-50%,-50%)${py>.5?' rotate(180deg)':''}">${sy}</span>`).join('');
+  else mid=PIPS[x.r].map(([px,py])=>{
+    /* every pip points its base (the part ♠/♣ and ♥/♦ share) at the nearest edge you can peel from,
+       so a thin peel shows the stem or the point first and the suit only shows as you keep going */
+    const rot=py<.2?180:py>.8?0:px<.3?90:px>.7?-90:(py>.5?0:180);
+    return`<span class="pip" style="left:${24+px*52}%;top:${18+py*64}%;transform:translate(-50%,-50%) rotate(${rot}deg)">${sy}</span>`}).join('');
   return`<div class="face ${red?'r':''} s${x.s}">${idx}${mid}</div><div class="shd"></div><div class="shade"><div class="cov2"></div><div class="tear"></div><div class="curl"></div></div>`;
 }
 /* geometry: grab point A on the edge, drag to B; the card folds along a line across AB and lifts the part near A */
@@ -1684,7 +1688,7 @@ function peelGeom(W,H,an,bn){
   let poly,f0,f1,depthMax;
   if(!corner){
     /* straight lift of the middle of the edge; the ends stop short of the corner indexes */
-    const side=n.x>0?'l':n.x<0?'r':n.y>0?'t':'b',L=(side==='l'||side==='r')?H:W,lo=L*.19,hi=L*.81;
+    const side=n.x>0?'l':n.x<0?'r':n.y>0?'t':'b',L=(side==='l'||side==='r')?H:W,lo=L*((side==='l'||side==='r')?.3:.19),hi=L*((side==='l'||side==='r')?.7:.81);
     const tt=Math.min(t,(side==='l'||side==='r')?W:H);
     if(side==='l'){poly=[{x:0,y:lo},{x:tt,y:lo},{x:tt,y:hi},{x:0,y:hi}];f0={x:tt,y:lo};f1={x:tt,y:hi}}
     if(side==='r'){poly=[{x:W,y:lo},{x:W-tt,y:lo},{x:W-tt,y:hi},{x:W,y:hi}];f0={x:W-tt,y:hi};f1={x:W-tt,y:lo}}
