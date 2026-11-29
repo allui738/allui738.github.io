@@ -678,6 +678,34 @@ body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226
 .spyv .sqhint{margin-top:10px}
 .spyb{padding:6px 6px 6px 16px;font-size:14.5px;min-height:48px;gap:12px}
 .spyb span{font-size:14px;padding:9px 16px;letter-spacing:.3px}
+/* table view */
+.allh{display:none}
+html.tablev .allh{display:block;margin:10px auto 0;min-height:40px;padding:0 16px;font:600 12.5px Inter,sans-serif;letter-spacing:.8px;color:var(--muted)}
+html.tablev .seats .seat:not(.me){display:none}
+html.tablev.showall .seats .seat:not(.me){display:block}
+html.tablev .mini{height:min(118vw,480px);max-width:520px;margin-top:8px}
+html.tablev .allh+.set{margin-top:14px}
+.tvh{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
+.tvh{flex-direction:row;flex-wrap:nowrap}
+.tvh .tc{position:relative;width:19px;height:27px;margin-left:-7px;border-radius:3px;background:#fbf8ef;box-shadow:0 1px 3px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#15171b;font:700 10px/1 Inter,sans-serif}
+.tvh .tc:first-child{margin-left:0}
+.tvh .tc b{font-weight:800;font-size:10px;letter-spacing:-.3px}.tvh .tc i{font-style:normal;font-size:9px;margin-top:1px}
+.tvh .tc.r{color:#c8102e}
+.tvh .tc.back{background:repeating-linear-gradient(45deg,#8e1b33 0 3px,#a8213a 3px 6px);border:1.5px solid #fff}
+.tvh .tc.used{box-shadow:0 0 0 1.5px var(--gold),0 1px 3px rgba(0,0,0,.55);transform:translateY(-3px)}
+.tvh .tc.late{outline:1.5px dashed rgba(140,185,255,.95);outline-offset:-1.5px}
+.tvh em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font:600 9.5px Inter,sans-serif;font-style:normal;color:#f3e7c4;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px}
+html.tablev .seats .seat.me{display:none}
+html.tablev.showall .seats .seat.me{display:block}
+.tvme{position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;align-items:center}
+.tvme .hand{display:flex;gap:4px;padding:0;flex-wrap:nowrap}
+.tvme .c{width:clamp(30px,8.6vw,40px)!important;min-width:0;font-size:clamp(13px,3.6vw,16px)!important;border-radius:5px}
+.tvme .c .s,.tvme .c span+span{font-size:.85em}
+.tvres{margin-top:4px;font:600 11px Inter,sans-serif;color:#f3e7c4;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+html.tablev .tcenter{top:45%}
+html.tablev #board .c{width:clamp(40px,11.5vw,58px);font-size:clamp(15px,4.2vw,22px)}
+.tvh{z-index:4}.tvh.sl em{left:0;transform:none}.tvh.sr em{left:auto;right:0;transform:none}
+html.tablev .mini.live .mcenter{display:none}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -749,7 +777,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
     <div class="sweat" id="sweat"></div><div class="nxrow" id="nxrow"><span id="nxl"></span><button class="ghost hide" id="nxp">Pause</button></div><div id="beatm"></div><div id="jpb"></div>
     <div class="streets hide" id="streets" role="tablist" aria-label="Look back at a street"><button data-n="1">Preflop</button><button data-n="2">Flop</button><button data-n="3">Turn</button><button data-n="4">River</button></div>
   </div>
-  <div class="seats" id="seats"></div>
+  <div class="seats" id="seats"></div><button class="ghost allh" id="allh">SHOW EVERYONE'S HANDS</button>
   <section class="stats"><h2>Standings <span class="jkpill hide" id="jkpill"></span></h2><div id="tally"><p class="empty">No hands finished yet.</p></div></section>
   <details class="howto" id="howto"><summary>How to play</summary>
     <div class="hbody">
@@ -1017,7 +1045,7 @@ function refresh(){
   try{$('mini').classList.toggle('live',!!(G&&Array.isArray(G.h)&&G.h.length))}catch(e){}
   const iDeal=!!mine;
   const s=seatedNames();
-  $('conn').innerHTML=room?`Table <b>${esc(code)}</b> · <b>${peers.length}</b> here · <b>${s?s.length:0}</b> seated`:'Solo practice';
+  $('conn').innerHTML=room?`Table <b>${esc(code)}</b> · <b>${s?s.length:0}</b> seated${peers.length>(s?s.length:0)?` · <b>${peers.length-(s?s.length:0)}</b> watching`:''}`:'Solo practice';
   $('npt').textContent=room?'Bots':'Players';
   $('sit').classList.toggle('hide',!room);
   $('sit').textContent=seated?'Sitting in':'Sit in';$('sit').classList.toggle('on',seated);
@@ -1400,6 +1428,21 @@ function chipStatus(g,i){
   else if(eq&&eq[i]!=null){if(g.n>=4){if(eq[i]>0){cls.push('win');st=eq[i]===1?'WIN':'CHOP'}else cls.push('out')}else st=Math.round(eq[i]*100)+'%'}
   return{st,cls};
 }
+/* ---------- table view (v3): everyone's cards sit at their seat on the table ---------- */
+const TV=document.documentElement.classList.contains('tablev');
+function miniHand(g,hi,p){if(!TV||!g||!Array.isArray(g.h)||!g.h[hi])return'';
+  const H=g.h[hi],done=!!(FD&&FD.done)||!!g.done,up=g.m!=='f'?H.map((_,j)=>j):flipsFor(g,hi),S=FD&&FD.seats&&FD.seats[hi],used=S&&S.used||[];
+  const cards=H.map((c,j)=>{const x=P(c),red=x.s==='h'||x.s==='d';const show=up.includes(j)||(g.m==='f'&&done&&g.b&&g.b.length===5);
+    if(!show)return'<span class="tc back"></span>';const late=!up.includes(j);return`<span class="tc${red?' r':''}${used.includes(j)?' used':''}${late?' late':''}"><b>${rn(x.r)}</b><i>${SY[x.s]}</i></span>`}).join('');
+  /* sit just inside the seat, toward the middle of the felt */
+  const q=(p.y<62&&Math.abs(p.x-50)>20)?{x:Math.min(84,Math.max(16,p.x+(p.x<50?17:-17))),y:p.y}:{x:Math.min(88,Math.max(12,p.x)),y:p.y<50?p.y+14:p.y-14};
+  const n=H.length,lead=FD&&Array.isArray(FD.leaders)&&FD.leaders.includes(hi),v=S&&S.v&&g.m==='f'&&lead?`<em>${esc(describe(S.v))}</em>`:''; /* only the hand to beat gets a label, the rest is in the status line */
+  const side=(p.y<62&&Math.abs(p.x-50)>20)?(p.x<50?' sl':' sr'):'';
+  return`<div class="tvh${side}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--n:${n}">${cards}${v}</div>`}
+function syncTvMe(){if(!TV)return;const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');
+  t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')}
+if(TV)try{const a=$('allh'),nr=$('me').closest('.set');if(a&&nr){a.after($('gs'));a.after(nr)}}catch(e){}
+if(TV)try{new MutationObserver(()=>{try{syncTvMe()}catch(e){}}).observe($('seats'),{childList:true,subtree:true,characterData:true})}catch(e){}
 function renderMini(){
   const box=$('mseats');if(!box)return;const g=G;
   if(!room&&(!g||!Array.isArray(g.who))){$('mini').classList.remove('hide');box.innerHTML='<div class="mcenter">Tap DEAL to start</div>';return}
@@ -1410,14 +1453,17 @@ function renderMini(){
     const cl=seatClaims();const myHi=g&&Array.isArray(g.who)&&g.pp?g.pp.indexOf(myPeer):-1;
     /* while you're in a hand you stay drawn at your hand's seat; a seat you switched to shows as where you'll move next hand */
     let rot=myHi>=0&&Array.isArray(g.ss)&&Number.isInteger(g.ss[myHi])?g.ss[myHi]:cl.findIndex(c=>c&&c.me);if(rot<0)rot=0;
-    const pos=k=>{const kk=(k-rot+9)%9,a=Math.PI/2+kk*2*Math.PI/9;return{x:50+45*Math.cos(a),y:50+41*Math.sin(a),a}};
+    let pos=k=>{const kk=(k-rot+9)%9,a=Math.PI/2+kk*2*Math.PI/9;return{x:50+45*Math.cos(a),y:50+41*Math.sin(a),a}};
+    /* table view during a hand: spread the players evenly round the table, you at the bottom */
+    const tvLive=TV&&g&&Array.isArray(g.who)&&Array.isArray(g.ss);
+    if(tvLive){const occ=g.ss.slice().sort((a,b)=>((a-rot+9)%9)-((b-rot+9)%9)),n=occ.length;pos=k=>{const r=occ.indexOf(k);if(r<0)return null;const a=Math.PI/2+r*2*Math.PI/n;return{x:50+44*Math.cos(a),y:50+42*Math.sin(a),a}}}
     for(let k=0;k<9;k++){
-      const p=pos(k);let hi=-1;
+      const p=pos(k);if(!p)continue;let hi=-1;
       if(g&&Array.isArray(g.who)){if(Array.isArray(g.ss))hi=g.ss.indexOf(k);else if(cl[k])hi=g.pp?g.pp.indexOf(cl[k].peer):-1}
       const at=`style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%"`;
       if(hi>=0){const {st,cls}=chipStatus(g,hi);const pp=g.pp&&g.pp[hi];const me=pp&&pp===myPeer;if(me)cls.push('me');else cls.push('tgt');
         const tag=hi===g.sb&&g.who.length>2?'SB':'';const key=pp||('s'+k);
-        html+=`<div class="ms ${cls.join(' ')}" ${at} data-key="${esc(key)}" data-nm="${esc(g.who[hi])}"><b>${esc(g.who[hi])}</b><i>${[tag,st].filter(Boolean).join(' · ')||'&nbsp;'}</i></div>`;
+        html+=`<div class="ms ${cls.join(' ')}" ${at} data-key="${esc(key)}" data-nm="${esc(g.who[hi])}"><b>${esc(g.who[hi])}</b><i>${[tag,st].filter(Boolean).join(' · ')||'&nbsp;'}</i></div>`;if(!me)html+=miniHand(g,hi,p);
         if(Number.isInteger(g.btn)&&g.btn===hi)btnPos=p}
       else if(cl[k]&&cl[k].me&&myHi>=0){html+=`<div class="ms moving" ${at} data-key="mv"><b>Your seat</b><i>next hand</i></div>`}
       else if(cl[k]){const me=cl[k].me;html+=`<div class="ms ${me?'me':'tgt'}" ${at} data-key="${esc(cl[k].peer)}" data-nm="${esc(cl[k].nm)}"><b>${esc(cl[k].nm)}</b><i>${g?'next hand':'seated'}</i></div>`}
@@ -1429,11 +1475,13 @@ function renderMini(){
     const pos=i=>{const k=(i-me+n)%n,a=Math.PI/2+k*2*Math.PI/n;return{x:50+44*Math.cos(a),y:50+40*Math.sin(a),a}};
     html=g.who.map((nm,i)=>{const p=pos(i);const {st,cls}=chipStatus(g,i);if(i===0)cls.push('me');else cls.push('tgt');const tag=i===g.sb&&n>2?'SB':'';
       if(Number.isInteger(g.btn)&&g.btn===i)btnPos=p;
-      return`<div class="ms ${cls.join(' ')}" style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%" data-key="s${i}" data-nm="${esc(nm)}"><b>${esc(nm)}</b><i>${[tag,st].filter(Boolean).join(' · ')||'&nbsp;'}</i></div>`}).join('');
+      return`<div class="ms ${cls.join(' ')}" style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%" data-key="s${i}" data-nm="${esc(nm)}"><b>${esc(nm)}</b><i>${[tag,st].filter(Boolean).join(' · ')||'&nbsp;'}</i></div>`+(i!==0?miniHand(g,i,p):'')}).join('');
     html+=`<div class="mcenter">Hand ${g.hn||1}${g.wg?`<br>Pot ${money(g.wg*n)}`:''}${jpLine(g)}</div>`;
   }
   if(btnPos){const a=btnPos.a;const bx=50+31*Math.cos(a)+9*Math.cos(a+Math.PI/2),by=50+25*Math.sin(a)+10*Math.sin(a+Math.PI/2);html+=`<div class="dbtn" style="left:${bx.toFixed(1)}%;top:${by.toFixed(1)}%" title="Dealer button">D</div>`}
+  if(TV&&g&&Array.isArray(g.h))html+='<div class="tvme" id="tvme"></div>';
   box.innerHTML=html;
+  try{syncTvMe()}catch(e){}
   try{watchThrows()}catch(e){}
 }
 /* ---------- throwables: tap another player's seat ---------- */
@@ -1484,7 +1532,7 @@ function throwAt(key,it){
   animThrow(myKey(),key,it);
   if(room){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);seenThr.add(id);room.presence({thr:{id,to:key,it,at:Date.now()}}).catch(()=>{})}
 }
-$('mseats').addEventListener('click',e=>{
+$('mseats').addEventListener('click',e=>{{const el=e.target.closest('#tvme [data-sq]');if(el&&G){e.stopPropagation();openSqueeze(+el.dataset.s,+el.dataset.j);return}}
   const em=e.target.closest('.ms.empty');
   if(em&&room){const k=+em.dataset.seat;seated=true;store.set('of-sit',true);room.presence({sit:true,seat:k}).catch(()=>{});$('tmenu').classList.add('hide');refresh();return}
   const c=e.target.closest('.ms.tgt');const tm=$('tmenu');
@@ -1801,6 +1849,7 @@ function drawSpy(g){
   if(gm&&gm.frac>.2)manualKeys.add(k);
 }
 $('nxp').addEventListener('click',stopAutoNext);
+$('allh').addEventListener('click',()=>{const on=document.documentElement.classList.toggle('showall');$('allh').textContent=on?'HIDE OTHER HANDS':'SHOW EVERYONE\'S HANDS'});
 $('spyb').addEventListener('click',()=>{spyOn=$('spyb').dataset.k||null;try{drawSpy(G)}catch(e){}});
 function stopWatch(){spyOn=null;$('spy').classList.add('hide');if(!sq)lockScroll(false);try{drawSpy(G)}catch(e){}}
 $('spyx').addEventListener('click',stopWatch);
