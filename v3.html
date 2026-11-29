@@ -1683,7 +1683,7 @@ function bigFace(t){
   else mid=PIPS[x.r].map(([px,py])=>{
     /* every pip points its base (the part ♠/♣ and ♥/♦ share) at the nearest edge you can peel from,
        so a thin peel shows the stem or the point first and the suit only shows as you keep going */
-    const rot=py<.2?180:py>.8?0:px<.3?90:px>.7?-90:(py>.5?0:180);
+    const rot=px<.3?90:px>.7?-90:py<.2?180:py>.8?0:(py>.5?0:180); /* side columns point at the side edge, the middle column at top/bottom */
     return`<span class="pip" style="left:${24+px*52}%;top:${18+py*64}%;transform:translate(-50%,-50%) rotate(${rot}deg)">${sy}</span>`}).join('');
   return`<div class="face ${red?'r':''} s${x.s}">${idx}${mid}</div><div class="shd"></div><div class="shade"><div class="cov2"></div><div class="tear"></div><div class="curl"></div></div>`;
 }
@@ -1702,7 +1702,7 @@ function peelGeom(W,H,an,bn){
   let poly,f0,f1,depthMax;
   if(!corner){
     /* straight lift of the middle of the edge; the ends stop short of the corner indexes */
-    const side=n.x>0?'l':n.x<0?'r':n.y>0?'t':'b',L=(side==='l'||side==='r')?H:W,lo=L*((side==='l'||side==='r')?.3:.19),hi=L*((side==='l'||side==='r')?.7:.81);
+    const side=n.x>0?'l':n.x<0?'r':n.y>0?'t':'b',L=(side==='l'||side==='r')?H:W,lo=L*.19,hi=L*.81;
     const tt=Math.min(t,(side==='l'||side==='r')?W:H);
     if(side==='l'){poly=[{x:0,y:lo},{x:tt,y:lo},{x:tt,y:hi},{x:0,y:hi}];f0={x:tt,y:lo};f1={x:tt,y:hi}}
     if(side==='r'){poly=[{x:W,y:lo},{x:W-tt,y:lo},{x:W-tt,y:hi},{x:W,y:hi}];f0={x:W-tt,y:hi};f1={x:W-tt,y:lo}}
