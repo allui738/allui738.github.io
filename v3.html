@@ -1850,7 +1850,7 @@ function commitSqueeze(){if(!sq||sq.revealed)return;const {i,j}=sq;if(!canFlipCa
 $('big').addEventListener('pointerdown',e=>{
   if(!sq)return;e.preventDefault();if(sq.revealed){closeSqueeze();return}const r=$('big').getBoundingClientRect();
   const lx=e.clientX-r.left,ly=e.clientY-r.top,edge=Math.min(lx,ly,r.width-lx,r.height-ly);
-  if(edge>Math.min(r.width,r.height)*.2){/* press and hold the middle to tear out the dot */
+  if(edge>Math.min(r.width,r.height)*.26){/* press and hold the middle to tear out the dot */
     sq.a=sq.b=null;sq.drag={r,id:e.pointerId,hold:true,x:lx,y:ly};
     if(!sq.torn){$('big').classList.add('press');
       sq.drag.t=setTimeout(()=>{if(!sq||!sq.drag||!sq.drag.hold)return;$('big').classList.remove('press');const seeds=[newSeed(),newSeed()];sq.torn=seeds;tornCards.set(sq.e+':'+sq.i+':'+sq.j,seeds);tearOut($('big'),seeds,true);sendPk(true)},420)}
@@ -1861,8 +1861,12 @@ $('big').addEventListener('pointerdown',e=>{
 });
 $('big').addEventListener('pointermove',e=>{
   if(!sq||!sq.drag||e.pointerId!==sq.drag.id)return;const r=sq.drag.r;
-  if(sq.drag.hold){if(Math.hypot(e.clientX-r.left-sq.drag.x,e.clientY-r.top-sq.drag.y)>14){clearTimeout(sq.drag.t);$('big').classList.remove('press')}return}
-  sq.b=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+  if(sq.drag.hold){const mx=e.clientX-r.left-sq.drag.x,my=e.clientY-r.top-sq.drag.y;if(Math.hypot(mx,my)<=14)return;clearTimeout(sq.drag.t);$('big').classList.remove('press');
+    /* started a bit inside the card and dragged: peel from the edge behind the finger instead of doing nothing
+       (a thumb reaching for the far edge often lands short of it) */
+    const W=r.width,H=r.height,ax=Math.abs(mx)>=Math.abs(my)?(mx<0?W:0):sq.drag.x,ay=Math.abs(mx)>=Math.abs(my)?sq.drag.y:(my<0?H:0);
+    sq.drag={r,id:sq.drag.id,off:[(sq.drag.x-ax)/W,(sq.drag.y-ay)/H]};sq.a=[ax/W,ay/H];}
+  const o=sq.drag.off||[0,0];sq.b=[(e.clientX-r.left)/r.width-o[0],(e.clientY-r.top)/r.height-o[1]]; /* peel follows the finger from where it landed */
   const g=setPeel($('big'),sq.a,sq.b);sendPk();
 
 });
