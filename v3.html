@@ -1443,9 +1443,13 @@ function drawFlip(g){
   if(done&&winFxE!==g.e){winFxE=g.e;const me=D.leaders.some(i=>room?g.pp&&g.pp[i]===myPeer:i===0);if(me){sfx('win');confetti(60)}}
   try{renderMini()}catch(e){}
   // dealer: bots + scoring
-  if(mine&&g===mine.g&&g.n<4&&sbWaiting(g)&&(room?!(g.pp&&g.pp[sbI]):sbI!==0)&&!botT){botT=setTimeout(()=>{botT=null;if(mine&&sbWaiting(mine.g))dealerFlip(sbOf(mine.g))},1200)}
+  /* a player whose phone has been gone 20s+ gets their cards flipped for them, so the hand never stalls */
+  const awayT=window.__awayT||(window.__awayT=new Map());if(room){const here=new Set(peers.map(p=>p.peer));(g.pp||[]).forEach(id=>{if(!id)return;if(here.has(id))awayT.delete(id);else if(!awayT.has(id))awayT.set(id,Date.now())});
+    if(mine&&!window.__awayI)window.__awayI=setInterval(()=>{try{if(mine&&G&&awayT.size)drawAll(G,false)}catch(e){}},3000)}
+  const gone=i=>room&&g.pp&&g.pp[i]&&awayT.has(g.pp[i])&&Date.now()-awayT.get(g.pp[i])>20000;
+  if(mine&&g===mine.g&&g.n<4&&sbWaiting(g)&&(room?(!(g.pp&&g.pp[sbI])||gone(sbI)):sbI!==0)&&!botT){botT=setTimeout(()=>{botT=null;if(mine&&sbWaiting(mine.g))dealerFlip(sbOf(mine.g))},1200)}
   if(mine&&g===mine.g&&g.n===4){
-    const isBot=i=>room?!(g.pp&&g.pp[i]):i!==0; /* solo practice: every seat but yours is a bot and plays itself */
+    const isBot=i=>room?(!(g.pp&&g.pp[i])||gone(i)):i!==0; /* solo practice: every seat but yours is a bot and plays itself */
     const botTurn=full.turn!==-1?(isBot(full.turn)&&full.turn===D.turn?full.turn:-1):(D.turn===-1?order.find(i=>isBot(i)&&full.seats[i].left>0&&!peeling.size):-1);
     if(!done&&botTurn!=null&&botTurn!==-1&&!botT){botT=setTimeout(()=>{botT=null;if(mine&&FD&&!FD.done&&isBot(botTurn)&&mayFlip(botTurn))dealerFlip(botTurn)},1500)}
     if(done&&!g.done&&!peeling.size){const W=score({...g.st},g.who,D.leaders,g.wg||0);const vals=g.h.map((h,i)=>{const r=handVal(g,i,h.map((_,j)=>j),g.b.map(P));return r?r.v:null});const J=settleJackpot(g,vals,D.leaders,W);mine.g={...g,st:W,done:1,jp:J.jp,jh:J.hit};publish();setTimeout(refresh,0)}
@@ -2099,8 +2103,11 @@ class Conn{
   close(){if(this._dead)return;pub(this.peer,{t:'fin',cid:this.cid,from:this._p.id});this._down()}
   _down(){if(this._dead)return;this._dead=true;const was=this.open;this.open=false;this._p.conns.delete(this.cid);clearTimeout(this._synT);setTimeout(()=>this._emit(was?'close':'error',{type:'peer-unavailable'}),0)}
 }
+const ALLP=new Set();
+/* closing the page tells the others right away instead of after the 15s heartbeat timeout */
+window.addEventListener('pagehide',()=>{for(const p of ALLP)for(const c of [...p.conns.values()])try{c.close()}catch(_){}});
 class RelayPeer{
-  constructor(id){
+  constructor(id){ALLP.add(this);
     this.id=id||rnd(12);this.h={};this.open=false;this.destroyed=false;this.disconnected=false;this.conns=new Map();
     this._nonce=rnd(8);this._probe='q'+rnd(10);this._taken=false;
     sub(this.id,m=>this._msg(m));sub(this._probe,m=>{if(m&&m.t==='me')this._taken=true});
