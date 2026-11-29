@@ -638,7 +638,7 @@ button.c.tap{box-shadow:0 0 0 2.5px var(--gold),0 0 16px rgba(239,195,90,.45),0 
 body:has(.jpop:not(.hide)) .vtoast,body:has(.jpop:not(.hide)) .spyb{top:calc(226px + env(safe-area-inset-top))}
 .vtoast span{white-space:nowrap}
 /* peel card sized to the space left, so the buttons are always on screen */
-.sqz .big:not(.land){width:var(--bigw,min(84vw,320px))!important;min-width:150px}
+.sqz .big:not(.land){width:var(--bigw,min(90vw,360px))!important;min-width:150px}
 #sqflip.wait,#sqslam.wait{opacity:.45;filter:saturate(.6)}
 .sqhint.warn{color:var(--gold)!important;font-weight:700}
 .agegate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 20%,#1f5a3a,#08140e 70%)}
@@ -716,6 +716,18 @@ html.tablev .mini{margin-bottom:40px}
 html.tablev #sweat{display:none}
 .tvh.up em{top:auto;bottom:100%;margin:0 0 3px}
 .fcnote{color:var(--gold)!important;margin-top:3px}
+/* flipped cards sit side by side so every rank and suit shows; only the face-down ones overlap */
+.tvh .tc{width:24px;margin-left:2px}
+.tvh .tc:first-child{margin-left:0}
+.tvh .tc.back+.tc.back{margin-left:-14px}
+.tvh .tc b{font-size:11.5px}.tvh .tc i{font-size:10.5px}
+/* peel screen: smaller context on top so the card you're peeling gets the room */
+.sqboard .c{width:clamp(28px,8vw,36px)!important;font-size:clamp(12px,3.4vw,15px)!important}
+.sqopp .c,.sqopp.mine .c{width:24px!important;font-size:11px!important}
+.sqctx{gap:4px!important;margin-bottom:4px!important}
+.sqbeat{font-size:12.5px!important;padding:3px 10px!important}
+.sqme{font-size:11.5px!important}
+.sqlab{margin:0 0 4px!important;font-size:12px!important}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1492,6 +1504,7 @@ function renderMini(){
   if(TV&&g&&Array.isArray(g.h))html+='<div class="tvsay" id="tvsay"></div><div class="tvme" id="tvme"></div>';
   box.innerHTML=html;
   try{syncTvMe()}catch(e){}
+  if(TV)try{const bw=box.clientWidth;box.querySelectorAll('.tvh').forEach(h=>{const l=h.offsetLeft-h.offsetWidth/2,r=l+h.offsetWidth,pad=4;let dx=0;if(l<pad)dx=pad-l;else if(r>bw-pad)dx=bw-pad-r;if(dx)h.style.left=`calc(${h.style.left} + ${dx}px)`})}catch(e){} /* keep every hand fully on the table */
   try{watchThrows()}catch(e){}
 }
 /* ---------- throwables: tap another player's seat ---------- */
@@ -1803,7 +1816,7 @@ function fitSq(){if(!sq)return;const z=$('sqz'),big=$('big');if(z.classList.cont
   let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+14;
   for(const id of['sqctx','sqlab','sqctl','sqhint']){const e=$(id);if(e&&!e.classList.contains('hide')){const m=getComputedStyle(e);used+=e.offsetHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom)}}
   used+=parseFloat(getComputedStyle(big).marginBottom)||0;
-  const w=Math.max(150,Math.min(window.innerWidth*.84,320,(vh-used)/1.4));z.style.setProperty('--bigw',Math.floor(w)+'px')}
+  const w=Math.max(150,Math.min(window.innerWidth*.9,360,(vh-used)/1.4));z.style.setProperty('--bigw',Math.floor(w)+'px')}
 window.addEventListener('resize',()=>{try{fitSq()}catch(e){}});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{fitSq()}catch(e){}});
 function sqFlash(t){const h=$('sqhint');if(!h)return flash(t);h.textContent=t;h.classList.add('warn');clearTimeout(sqFlash.t);sqFlash.t=setTimeout(()=>{h.classList.remove('warn');h.textContent='Peel from any edge or corner · hold the center to tear out a dot'},2200)}
 function sqButtons(){if(!sq||!G)return;sqCtx();requestAnimationFrame(()=>{try{fitSq()}catch(e){}});const can=canFlipCard(sq.i,sq.j);$('sqflip').disabled=false;$('sqslam').disabled=false;$('sqflip').classList.toggle('wait',!can);$('sqslam').classList.toggle('wait',!can);$('sqflip').textContent='FLIP IT';$('sqaside').textContent=asideFor(G,sq.i).includes(sq.j)?'BRING IT BACK':'SET ASIDE'}
