@@ -684,7 +684,6 @@ html.tablev .allh{display:block;margin:10px auto 0;min-height:40px;padding:0 16p
 html.tablev .seats .seat:not(.me){display:none}
 html.tablev.showall .seats .seat:not(.me){display:block}
 html.tablev .mini{height:min(118vw,480px);max-width:520px;margin-top:8px}
-html.tablev .allh+.set{margin-top:14px}
 .tvh{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
 .tvh{flex-direction:row;flex-wrap:nowrap}
 .tvh .tc{position:relative;width:19px;height:27px;margin-left:-7px;border-radius:3px;background:#fbf8ef;box-shadow:0 1px 3px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#15171b;font:700 10px/1 Inter,sans-serif}
@@ -702,10 +701,20 @@ html.tablev.showall .seats .seat.me{display:block}
 .tvme .c{width:clamp(30px,8.6vw,40px)!important;min-width:0;font-size:clamp(13px,3.6vw,16px)!important;border-radius:5px}
 .tvme .c .s,.tvme .c span+span{font-size:.85em}
 .tvres{margin-top:4px;font:600 11px Inter,sans-serif;color:#f3e7c4;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
-html.tablev .tcenter{top:45%}
+html.tablev .tcenter{top:46%}
 html.tablev #board .c{width:clamp(40px,11.5vw,58px);font-size:clamp(15px,4.2vw,22px)}
 .tvh{z-index:4}.tvh.sl em{left:0;transform:none}.tvh.sr em{left:auto;right:0;transform:none}
 html.tablev .mini.live .mcenter{display:none}
+/* table view v2 */
+.tvh .tc{width:22px;height:31px;margin-left:-10px;font-size:11px;border-radius:4px}
+.tvh .tc b{font-size:11px}.tvh .tc i{font-size:10px}
+.tvh em{font-size:10.5px}
+.tvsay{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:3;width:56%;text-align:center;font:600 clamp(13px,3.7vw,16px)/1.2 Oswald,Inter,sans-serif;letter-spacing:.3px;color:var(--gold);text-wrap:balance;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.tvsay:empty{display:none}
+.tvme{top:75%}
+html.tablev .mini{margin-bottom:40px}
+html.tablev #sweat{display:none}
+.tvh.up em{top:auto;bottom:100%;margin:0 0 3px}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1435,14 +1444,14 @@ function miniHand(g,hi,p){if(!TV||!g||!Array.isArray(g.h)||!g.h[hi])return'';
   const cards=H.map((c,j)=>{const x=P(c),red=x.s==='h'||x.s==='d';const show=up.includes(j)||(g.m==='f'&&done&&g.b&&g.b.length===5);
     if(!show)return'<span class="tc back"></span>';const late=!up.includes(j);return`<span class="tc${red?' r':''}${used.includes(j)?' used':''}${late?' late':''}"><b>${rn(x.r)}</b><i>${SY[x.s]}</i></span>`}).join('');
   /* sit just inside the seat, toward the middle of the felt */
-  const q=(p.y<62&&Math.abs(p.x-50)>20)?{x:Math.min(84,Math.max(16,p.x+(p.x<50?17:-17))),y:p.y}:{x:Math.min(88,Math.max(12,p.x)),y:p.y<50?p.y+14:p.y-14};
+  const cx=Math.min(84,Math.max(16,p.x)),topSide=p.y<40&&Math.abs(p.x-50)>20,q=topSide?{x:p.x+(p.x<50?19:-19),y:p.y+2}:p.y<35?{x:cx,y:p.y+16}:{x:cx,y:p.y-16};
   const n=H.length,lead=FD&&Array.isArray(FD.leaders)&&FD.leaders.includes(hi),v=S&&S.v&&g.m==='f'&&lead?`<em>${esc(describe(S.v))}</em>`:''; /* only the hand to beat gets a label, the rest is in the status line */
-  const side=(p.y<62&&Math.abs(p.x-50)>20)?(p.x<50?' sl':' sr'):'';
+  const side=topSide?'':p.y<35?'':' up';
   return`<div class="tvh${side}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--n:${n}">${cards}${v}</div>`}
-function syncTvMe(){if(!TV)return;const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');
+function syncTvSay(){if(!TV)return;const t=$('tvsay');if(!t)return;const w=$('sweat');t.innerHTML=w?w.innerHTML:''}
+function syncTvMe(){if(!TV)return;try{syncTvSay()}catch(e){}const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');
   t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')}
-if(TV)try{const a=$('allh'),nr=$('me').closest('.set');if(a&&nr){a.after($('gs'));a.after(nr)}}catch(e){}
-if(TV)try{new MutationObserver(()=>{try{syncTvMe()}catch(e){}}).observe($('seats'),{childList:true,subtree:true,characterData:true})}catch(e){}
+if(TV)try{const mo=new MutationObserver(()=>{try{syncTvMe()}catch(e){}});mo.observe($('seats'),{childList:true,subtree:true,characterData:true});mo.observe($('sweat'),{childList:true,subtree:true,characterData:true})}catch(e){}
 function renderMini(){
   const box=$('mseats');if(!box)return;const g=G;
   if(!room&&(!g||!Array.isArray(g.who))){$('mini').classList.remove('hide');box.innerHTML='<div class="mcenter">Tap DEAL to start</div>';return}
@@ -1479,7 +1488,7 @@ function renderMini(){
     html+=`<div class="mcenter">Hand ${g.hn||1}${g.wg?`<br>Pot ${money(g.wg*n)}`:''}${jpLine(g)}</div>`;
   }
   if(btnPos){const a=btnPos.a;const bx=50+31*Math.cos(a)+9*Math.cos(a+Math.PI/2),by=50+25*Math.sin(a)+10*Math.sin(a+Math.PI/2);html+=`<div class="dbtn" style="left:${bx.toFixed(1)}%;top:${by.toFixed(1)}%" title="Dealer button">D</div>`}
-  if(TV&&g&&Array.isArray(g.h))html+='<div class="tvme" id="tvme"></div>';
+  if(TV&&g&&Array.isArray(g.h))html+='<div class="tvsay" id="tvsay"></div><div class="tvme" id="tvme"></div>';
   box.innerHTML=html;
   try{syncTvMe()}catch(e){}
   try{watchThrows()}catch(e){}
