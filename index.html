@@ -754,6 +754,33 @@ html.tablev .mini.crowd .tvh em{display:none}
 html.tablev .mini.crowd .tvh.lead{filter:drop-shadow(0 0 4px rgba(239,195,90,.95))}
 html.tablev .mini.crowd .tvh{z-index:3}
 html.tablev .mini.crowd .tvres{display:none}
+/* crowded tables: bigger cards so other hands are easy to read */
+html.tablev .mini.crowd .tvh .tc{width:22px;height:31px;margin-left:-13px;border-radius:3.5px}
+html.tablev .mini.crowd .tvh .tc:not(.back){width:24px;margin-left:-9px;padding:2px 0 0 3px}
+html.tablev .mini.crowd .tvh .tc:first-child,html.tablev .mini.crowd .tvh .tc:not(.back):first-child{margin-left:0}
+html.tablev .mini.crowd .tvh .tc:not(.back) b{font-size:11.5px}html.tablev .mini.crowd .tvh .tc:not(.back) i{font-size:10.5px}
+/* crowded tables, take 2: bigger cards, flipped ones side by side so rank and suit read at a glance */
+html.tablev .mini.crowd .tvh .tc{width:21px;height:30px;margin-left:-12px;border-radius:3.5px}
+html.tablev .mini.crowd .tvh .tc:not(.back){width:23px;height:32px;margin-left:2px;align-items:center;justify-content:center;padding:0}
+html.tablev .mini.crowd .tvh .tc:first-child,html.tablev .mini.crowd .tvh .tc:not(.back):first-child{margin-left:0}
+html.tablev .mini.crowd .tvh .tc:not(.back) b{font-size:11.5px;line-height:1}html.tablev .mini.crowd .tvh .tc:not(.back) i{font-size:11px;margin-top:1px}
+html.tablev .mini.crowd .tvh .tc.back+.tc:not(.back),html.tablev .mini.crowd .tvh .tc:not(.back)+.tc.back{margin-left:3px}
+/* crowded tables, round 2: bigger, more spread-out cards for other players */
+html.tablev .mini.crowd .tvh .tc{width:21px;height:30px;margin-left:-13px;border-radius:3.5px}
+html.tablev .mini.crowd .tvh .tc:not(.back){width:23px;height:31px;margin-left:2px;align-items:center;justify-content:center;padding:0}
+html.tablev .mini.crowd .tvh .tc:first-child,html.tablev .mini.crowd .tvh .tc:not(.back):first-child{margin-left:0}
+html.tablev .mini.crowd .tvh .tc:not(.back) b{font-size:11px;line-height:1}html.tablev .mini.crowd .tvh .tc:not(.back) i{font-size:10px;margin-top:1px}
+html.tablev .mini.crowd .tvh .tc.back+.tc:not(.back){margin-left:2px}
+html.tablev .mini.crowd .tvh .tc:not(.back)+.tc.back{margin-left:2px}
+/* crowded, round 3: flipped cards fan with a 15px step so 4-6 cards stay compact but readable */
+html.tablev .mini.crowd .tvh .tc:not(.back){width:24px;height:33px;margin-left:-9px;align-items:flex-start;justify-content:flex-start;padding:3px 0 0 3px;box-sizing:border-box}
+html.tablev .mini.crowd .tvh .tc:not(.back):first-child{margin-left:0}
+html.tablev .mini.crowd .tvh .tc.back+.tc:not(.back),html.tablev .mini.crowd .tvh .tc:not(.back)+.tc.back{margin-left:-9px}
+html.tablev .mini.crowd .tvh .tc:not(.back) b{font-size:11px;line-height:1;display:block}html.tablev .mini.crowd .tvh .tc:not(.back) i{font-size:10px;margin:1px 0 0;display:block}
+html.tablev .mini.crowd .tvh .tc:not(.back){flex-direction:column}
+html.tablev .mini.crowd .tvh .tc{height:33px}
+#nxgo{min-height:36px;padding:0 16px;border-radius:10px;font:700 14px Oswald,Inter,sans-serif;letter-spacing:1px;margin:0 6px}
+.nxrow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -822,7 +849,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
   <div class="mini" id="mini" aria-label="Table"><div class="mrail"></div><div class="mfelt"><span class="flogo">OMAHA FLIPS</span></div><div class="tcenter"><div class="board" id="board"></div></div><div id="mseats"></div><div id="mfx"></div><div class="tmenu hide" id="tmenu"></div></div>
   <div class="table tstat">
     <div class="street" id="street">Waiting for a deal</div>
-    <div class="sweat" id="sweat"></div><div class="nxrow" id="nxrow"><span id="nxl"></span><button class="ghost hide" id="nxp">Pause</button></div><div id="beatm"></div><div id="jpb"></div>
+    <div class="sweat" id="sweat"></div><div class="nxrow" id="nxrow"><span id="nxl"></span><button class="go hide" id="nxgo">DEAL NOW</button><button class="ghost hide" id="nxp">Pause</button></div><div id="beatm"></div><div id="jpb"></div>
     <div class="streets hide" id="streets" role="tablist" aria-label="Look back at a street"><button data-n="1">Preflop</button><button data-n="2">Flop</button><button data-n="3">Turn</button><button data-n="4">River</button></div>
   </div>
   <div class="seats" id="seats"></div><button class="ghost allh" id="allh">SHOW EVERYONE'S HANDS</button>
@@ -1124,7 +1151,7 @@ function refresh(){
   if(G&&G.jh&&jpFxE!==G.e){jpFxE=G.e;sfx('jackpot');confetti(120);vibe([100,60,100,60,200])}
   if(G&&G.m!=='f'&&G.n>=4&&!revealing&&winFxE!==G.e){winFxE=G.e;try{const w=winners(G.h.map(h=>h.map(P)),G.b.map(P));if(w.some(i=>room?G.pp&&G.pp[i]===myPeer:i===0)){sfx('win');confetti(50)}}catch(e){}}
   try{maybeAutoNext()}catch(e){}
-  {const on=!!(G&&G.nx);$('nxl').textContent=on?nxLine():'';$('nxp').classList.toggle('hide',!(on&&mine))}
+  {const on=!!(G&&G.nx);$('nxl').textContent=on?nxLine():'';$('nxp').classList.toggle('hide',!(on&&mine));$('nxgo').classList.toggle('hide',!(on&&mine))}
   if(!G||G.m!=='f'){const el=$('beatm');if(el.dataset.h){el.dataset.h='';el.innerHTML=''}}
   {const h=G&&G.jh;const ok=h&&typeof h.L==='string'&&typeof h.pot==='number'&&Array.isArray(h.W);$('jpb').innerHTML=ok?`<div class="jpbanner"><b>BAD BEAT JACKPOT!</b>${esc(h.L)}'s ${esc(String(h.lv||''))} lost to ${esc(h.W.join(' & '))}'s ${esc(String(h.wv||''))}. ${esc(h.L)} takes the jackpot: ${money(h.pot)}</div>`:''}
   try{renderMini()}catch(e){}
@@ -1493,9 +1520,25 @@ function miniHand(g,hi,p){if(!TV||!g||!Array.isArray(g.h)||!g.h[hi])return'';
   const crowd=Array.isArray(g.who)&&g.who.length>=6;
   const cx=Math.min(84,Math.max(16,p.x)),topSide=!crowd&&p.y<40&&Math.abs(p.x-50)>20,q=topSide?{x:p.x+(p.x<50?19:-19),y:p.y+2}:p.y<35?{x:cx,y:p.y+16}:{x:cx,y:p.y-16};
   const n=H.length,lead=FD&&Array.isArray(FD.leaders)&&FD.leaders.includes(hi),v=S&&S.v&&g.m==='f'&&lead?`<em>${esc(describe(S.v))}</em>`:''; /* only the hand to beat gets a label, the rest is in the status line */
-  if(crowd){q.x=Math.min(91,Math.max(9,p.x));q.y=p.y+10.5} /* crowded: the hand sits right under the player's name */
+  if(crowd){q.x=Math.min(90,Math.max(10,p.x));q.y=(p.y>58&&Math.abs(p.x-50)>25)?p.y-12:p.y+11.5} /* crowded: the hand sits right under the player's name */
   const side=crowd?' cr'+(lead?' lead':''):topSide?'':p.y<35?'':' up';
-  return`<div class="tvh${side}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--n:${n}">${cards}${v}</div>`}
+  return`<div class="tvh${side}" data-at="${p.x.toFixed(1)},${p.y.toFixed(1)}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--n:${n}">${cards}${v}</div>`}
+/* place every other player's hand next to their seat where it covers nothing:
+   tries below the name, beside it, above it and toward the middle, and keeps the first spot that's clear */
+function layoutHands(box){const first=box.querySelector('.tvh');if(!first)return;const B=(first.offsetParent||box).getBoundingClientRect(),pad=3,rel=r=>({l:r.left-B.left,t:r.top-B.top,r:r.right-B.left,b:r.bottom-B.top});
+  const obs=[];const add=e=>{if(!e)return;const r=e.getBoundingClientRect();if(r.width&&r.height)obs.push(rel(r))};
+  add(document.getElementById('board'));add(box.querySelector('.tvsay'));add(box.querySelector('#tvme .hand'));add(box.querySelector('.tvres'));box.querySelectorAll('.ms:not(.empty)').forEach(add);
+  const hit=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l)-1)*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t)-1);
+  const W=B.width,H=B.height,hands=[...box.querySelectorAll('.tvh')];
+  hands.forEach(h=>{const at=(h.dataset.at||'50,50').split(',').map(Number),sx=at[0]/100*W,sy=at[1]/100*H;
+    let chip=null,best=1e9;box.querySelectorAll('.ms:not(.empty)').forEach(m=>{const r=rel(m.getBoundingClientRect()),d=Math.hypot((r.l+r.r)/2-sx,(r.t+r.b)/2-sy);if(d<best){best=d;chip=r}});
+    const w=h.offsetWidth,hh=h.offsetHeight;if(!chip)chip={l:sx-30,r:sx+30,t:sy-20,b:sy+20};const cx=(chip.l+chip.r)/2,cy=(chip.t+chip.b)/2,dx=W/2-cx,dy=H/2-cy,dl=Math.hypot(dx,dy)||1;
+    const C=[[cx,chip.b+pad+hh/2],[chip.r+pad+w/2,cy],[chip.l-pad-w/2,cy],[cx,chip.t-pad-hh/2],[chip.r+pad+w/2,chip.b-hh/2],[chip.l-pad-w/2,chip.b-hh/2]];
+    for(let k=1;k<=6;k++)C.push([cx+dx/dl*(30+k*14),cy+dy/dl*(30+k*14)]);
+    let pick=null,score=1e12;
+    for(const [x0,y0] of C){const x=Math.min(W-pad-w/2,Math.max(pad+w/2,x0)),y=Math.min(H-pad-hh/2,Math.max(pad+hh/2,y0));const r={l:x-w/2,r:x+w/2,t:y-hh/2,b:y+hh/2};
+      let o=0;for(const ob of obs)o+=hit(r,ob);const sc=o*1000+Math.hypot(x-cx,y-cy);if(sc<score){score=sc;pick={x,y,r}}if(o===0)break}
+    h.style.left=pick.x+'px';h.style.top=pick.y+'px';obs.push(pick.r)})}
 function syncTvSay(){if(!TV)return;const t=$('tvsay');if(!t)return;const w=$('sweat');t.innerHTML=w?w.innerHTML:''}
 function syncTvMe(){if(!TV)return;try{syncTvSay()}catch(e){}const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');
   t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')}
@@ -1539,7 +1582,7 @@ function renderMini(){
   if(TV&&g&&Array.isArray(g.h))html+='<div class="tvsay" id="tvsay"></div><div class="tvme" id="tvme"></div>';
   box.innerHTML=html;
   try{syncTvMe()}catch(e){}
-  if(TV)try{const bw=box.clientWidth;box.querySelectorAll('.tvh').forEach(h=>{const l=h.offsetLeft-h.offsetWidth/2,r=l+h.offsetWidth,pad=4;let dx=0;if(l<pad)dx=pad-l;else if(r>bw-pad)dx=bw-pad-r;if(dx)h.style.left=`calc(${h.style.left} + ${dx}px)`})}catch(e){} /* keep every hand fully on the table */
+  if(TV)try{layoutHands(box)}catch(e){}
   try{watchThrows()}catch(e){}
 }
 /* ---------- throwables: tap another player's seat ---------- */
@@ -1921,6 +1964,7 @@ function drawSpy(g){
   if(gm&&gm.frac>.2)manualKeys.add(k);
 }
 $('nxp').addEventListener('click',stopAutoNext);
+$('nxgo').addEventListener('click',()=>{if(!mine)return;clearTimeout(autoNextT);autoNextT=null;deal()});
 $('allh').addEventListener('click',()=>{const on=document.documentElement.classList.toggle('showall');$('allh').textContent=on?'HIDE OTHER HANDS':'SHOW EVERYONE\'S HANDS'});
 $('spyb').addEventListener('click',()=>{spyOn=$('spyb').dataset.k||null;try{drawSpy(G)}catch(e){}});
 function stopWatch(){spyOn=null;$('spy').classList.add('hide');if(!sq)lockScroll(false);try{drawSpy(G)}catch(e){}}
@@ -2178,7 +2222,7 @@ class RelayPeer{
       v.on('call',c=>{c._of=c.peer.slice(VPFX.length);this._emit('call',c)});
       v.on('disconnected',()=>{setTimeout(()=>{try{if(!v.destroyed&&v.disconnected)v.reconnect()}catch(e){}},800)});
       v.on('error',()=>{})}catch(e){}}
-  call(id,stream){if(!this._v)return null;const c=this._v.call(VPFX+id,stream);if(c)c._of=id;return c}
+  call(id,stream,o){if(!this._v)return null;const c=this._v.call(VPFX+id,stream,o);if(c)c._of=id;return c}
 }
 window.Peer=RelayPeer;
 })();
@@ -2363,20 +2407,36 @@ function vcBtns(){const on=!!vStream;$('vc').textContent=on?'LEAVE VOICE CHAT':'
   /* how many OTHER players are in voice right now (never counts you) */
   const n=peers.filter(p=>!p.isMe&&p.presence&&p.presence.vc===1).length;
   if(n)$('vc').insertAdjacentHTML('beforeend',`<small class="vcn">${on?'with ':''}${n} ${on?'other'+(n>1?'s':''):(n>1?'people':'person')+' talking'}</small>`)}
-function wireCall(c){const key=c._of||c.peer;calls.set(key,c);
-  c.on('stream',st=>{let a=auds.get(key);if(!a){a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);auds.set(key,a)}a.srcObject=st;a.play().catch(()=>{})});
+/* voice quality: Opus at a solid bitrate with error correction (fills in lost packets instead of crackling),
+   high network priority, a small steady jitter buffer, and calls that heal themselves if the connection drops */
+const opus=sdp=>sdp.replace(/a=fmtp:(\d+) (.*useinbandfec=1.*|minptime=10.*)/g,(m,pt,p)=>{const kv=new Map(p.split(';').map(x=>x.split('=')));
+  kv.set('useinbandfec','1');kv.set('usedtx','0');kv.set('stereo','0');kv.set('sprop-stereo','0');kv.set('maxaveragebitrate','64000');kv.set('maxplaybackrate','48000');kv.set('cbr','0');
+  return'a=fmtp:'+pt+' '+[...kv].map(([k,v])=>k+'='+v).join(';')}).replace(/a=ptime:\d+/g,'a=ptime:20');
+const VOPT={sdpTransform:opus};
+function tune(c){const pc=c.peerConnection;if(!pc)return;
+  try{pc.getSenders().forEach(s=>{if(!s.track||s.track.kind!=='audio')return;const p=s.getParameters();p.encodings=(p.encodings&&p.encodings.length?p.encodings:[{}]).map(e=>({...e,maxBitrate:64000,priority:'high',networkPriority:'high'}));s.setParameters(p).catch(()=>{})})}catch(e){}
+  try{pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind==='audio'){try{r.jitterBufferTarget=60}catch(e){}try{r.playoutDelayHint=.06}catch(e){}}})}catch(e){}}
+function watchCall(c,key){const pc=c.peerConnection;if(!pc||pc._ofw)return;pc._ofw=1;let badT=null;
+  const chk=()=>{const st=pc.iceConnectionState;if(st==='connected'||st==='completed'){clearTimeout(badT);badT=null;tune(c)}
+    else if((st==='disconnected'||st==='failed')&&!badT){badT=setTimeout(()=>{/* drop it; the next sync redials */try{c.close()}catch(e){}if(calls.get(key)===c)calls.delete(key);const a=auds.get(key);if(a){a.srcObject=null;a.remove();auds.delete(key)}syncCalls()},st==='failed'?500:4000)}};
+  pc.addEventListener('iceconnectionstatechange',chk);chk()}
+function wireCall(c){const key=c._of||c.peer;calls.set(key,c);setTimeout(()=>watchCall(c,key),0);
+  c.on('stream',st=>{let a=auds.get(key);if(!a){a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);auds.set(key,a)}a.srcObject=st;a.volume=1;a.play().catch(()=>{});watchCall(c,key);tune(c)});
   const end=()=>{calls.delete(key);const a=auds.get(key);if(a){a.srcObject=null;a.remove();auds.delete(key)}};c.on('close',end);c.on('error',end)}
 function syncCalls(){
   if(!peer||typeof peer.call!=='function')return;
   const want=new Set(peers.filter(p=>!p.isMe&&p.presence&&p.presence.vc===1).map(p=>p.peer));
   for(const [id,c] of calls)if(!want.has(id)||!vStream){try{c.close()}catch(e){}calls.delete(id)}
   if(!vStream)return;
-  for(const id of want)if(!calls.has(id)&&myId<id){try{wireCall(peer.call(id,vStream))}catch(e){}}
+  for(const id of want)if(!calls.has(id)&&myId<id){try{wireCall(peer.call(id,vStream,VOPT))}catch(e){}}
 }
-function hookCalls(p){if(typeof p.on!=='function')return;p.on('call',c=>{if(!vStream){try{c.close()}catch(e){}return}c.answer(vStream);wireCall(c)})}
+function hookCalls(p){if(typeof p.on!=='function')return;p.on('call',c=>{if(!vStream){try{c.close()}catch(e){}return}c.answer(vStream,VOPT);wireCall(c)})}
+setInterval(()=>{try{if(vStream)syncCalls()}catch(e){}},5000);
+/* audio that iOS paused in the background starts again when you come back */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const a of auds.values())a.play().catch(()=>{})});
 async function joinVoice(){
   if(!room){flash('Start or join a table first');return}
-  try{vStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  try{vStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1},sampleRate:{ideal:48000},voiceIsolation:{ideal:true}}})}
   catch(e){flash('Microphone blocked. Allow it in your browser settings to talk.');return}
   room.presence({vc:1});vcBtns();syncCalls();
 }
