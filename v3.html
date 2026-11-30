@@ -793,8 +793,9 @@ html.tablev .mini.few .tcenter{top:56%}
 html.tablev .mini.few .tvsay{top:69%;font-size:clamp(13px,3.7vw,16px);width:58%}
 html.tablev .mini.few .tvme{top:80%}
 html.tablev .mini.few .tvme .c{width:clamp(30px,8.6vw,40px)!important;font-size:clamp(13px,3.6vw,16px)!important}
-html.tablev .mini.few #board .c{width:clamp(36px,10.4vw,52px)!important;font-size:clamp(14px,3.9vw,20px)!important}
-html.tablev .mini.few .tvh em{display:block}
+html.tablev .mini.few:not(.tiny) #board .c{width:clamp(30px,8.6vw,42px)!important;font-size:clamp(12px,3.4vw,17px)!important}
+html.tablev .mini.tiny #board .c{width:clamp(36px,10.4vw,52px)!important;font-size:clamp(14px,3.9vw,20px)!important}
+html.tablev .mini.tiny .tvh em{display:block}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1192,9 +1193,9 @@ function refresh(){
   try{fairSync();fairCheck(G);drawFair()}catch(e){}
   if(room&&G&&Array.isArray(G.who)&&!Array.isArray(G.ss)&&(!G.pp||G.pp.includes('me')))G=null; /* stale solo hand at a table */
   try{joinWatch()}catch(e){}
-  try{$('mini').classList.toggle('live',!!(G&&Array.isArray(G.h)&&G.h.length));$('mini').classList.toggle('crowd',!!(G&&Array.isArray(G.who)));$('mini').classList.toggle('few',!!(G&&Array.isArray(G.who)&&G.who.length<=5));
+  try{$('mini').classList.toggle('live',!!(G&&Array.isArray(G.h)&&G.h.length));$('mini').classList.toggle('crowd',!!(G&&Array.isArray(G.who)));$('mini').classList.toggle('few',!!(G&&Array.isArray(G.who)&&G.who.length<=5));$('mini').classList.toggle('tiny',!!(G&&Array.isArray(G.who)&&G.who.length<=3));
     /* other players' cards: big with a few players, scaling down as the table fills */
-    {const n=G&&Array.isArray(G.who)?G.who.length:6;$('mini').style.setProperty('--tvs',({2:1.6,3:1.45,4:1.3,5:1.08,6:1.05,7:1,8:.97,9:.95})[n]||1)}}catch(e){}
+    {const n=G&&Array.isArray(G.who)?G.who.length:6;$('mini').style.setProperty('--tvs',({2:1.6,3:1.45,4:1.25,5:1.02,6:1.05,7:1,8:.97,9:.95})[n]||1)}}catch(e){}
   const iDeal=!!mine;
   const s=seatedNames();
   $('conn').innerHTML=room?`Table <b>${esc(code)}</b> · <b>${s?s.length:0}</b> seated${peers.length>(s?s.length:0)?` · <b>${peers.length-(s?s.length:0)}</b> watching`:''}`:'Solo practice';
@@ -1593,7 +1594,7 @@ function miniHand(g,hi,p){if(!TV||!g||!Array.isArray(g.h)||!g.h[hi])return'';
   const cards=H.map((c,j)=>{const x=P(c),red=x.s==='h'||x.s==='d';const show=up.includes(j)||(g.m==='f'&&done&&g.b&&g.b.length===5);
     if(!show)return'<span class="tc back"></span>';const late=!up.includes(j);return`<span class="tc${red?' r':''}${used.includes(j)?' used':''}${late?' late':''}"><b>${rn(x.r)}</b><i>${SY[x.s]}</i></span>`}).join('');
   /* sit just inside the seat, toward the middle of the felt */
-  const crowd=Array.isArray(g.who),few=crowd&&g.who.length<=5,TS=({2:1.6,3:1.45,4:1.3,5:1.08,6:1.05,7:1,8:.97,9:.95})[g.who.length]||1;
+  const crowd=Array.isArray(g.who),few=crowd&&g.who.length<=5,TS=({2:1.6,3:1.45,4:1.25,5:1.02,6:1.05,7:1,8:.97,9:.95})[g.who.length]||1;
   const cx=Math.min(84,Math.max(16,p.x)),topSide=!crowd&&p.y<40&&Math.abs(p.x-50)>20,q=topSide?{x:p.x+(p.x<50?19:-19),y:p.y+2}:p.y<35?{x:cx,y:p.y+16}:{x:cx,y:p.y-16};
   const n=H.length,lead=FD&&Array.isArray(FD.leaders)&&FD.leaders.includes(hi),v=S&&S.v&&g.m==='f'&&lead?`<em>${esc(describe(S.v))}</em>`:''; /* only the hand to beat gets a label, the rest is in the status line */
   if(few){q.x=Math.min(88,Math.max(12,p.x));q.y=p.y+14+3.6*TS}
@@ -1602,7 +1603,16 @@ function miniHand(g,hi,p){if(!TV||!g||!Array.isArray(g.h)||!g.h[hi])return'';
   return`<div class="tvh${side}" data-at="${p.x.toFixed(1)},${p.y.toFixed(1)}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%;--n:${n}">${cards}${v}</div>`}
 /* place every other player's hand next to their seat where it covers nothing:
    tries below the name, beside it, above it and toward the middle, and keeps the first spot that's clear */
-function layoutHands(box){const first=box.querySelector('.tvh');if(!first)return;const B=(first.offsetParent||box).getBoundingClientRect(),pad=3,rel=r=>({l:r.left-B.left,t:r.top-B.top,r:r.right-B.left,b:r.bottom-B.top});
+/* stack the middle of the table from the bottom up so nothing overlaps:
+   your seat, then your cards (with the hint), then the status line, then the board */
+function stackCenter(box){if(!TV||!box)return;const mini=$('mini'),me=box.querySelector('.ms.me'),tm=$('tvme'),ts=$('tvsay'),tc=mini&&mini.querySelector('.tcenter');
+  if(!mini||!tc)return;const M=mini.getBoundingClientRect();if(!M.height)return;
+  const put=(el,cy)=>{const P=(el.offsetParent||mini).getBoundingClientRect();el.style.top=(cy-(P.top-M.top))+'px'};
+  let floor=M.height-8;if(me){for(const e of [me,...me.querySelectorAll('*')]){const r=e.getBoundingClientRect();if(r.height&&r.top-M.top<floor)floor=r.top-M.top}floor-=6}
+  if(tm&&tm.offsetHeight){const h=tm.getBoundingClientRect().height;put(tm,floor-h/2);floor-=h+8}
+  if(ts&&ts.textContent.trim()){const h=ts.getBoundingClientRect().height;put(ts,floor-h/2);floor-=h+8}
+  const hb=tc.getBoundingClientRect().height;put(tc,Math.max(hb/2+M.height*.24,floor-hb/2))}
+function layoutHands(box){try{stackCenter(box)}catch(e){}const first=box.querySelector('.tvh');if(!first)return;const B=(first.offsetParent||box).getBoundingClientRect(),pad=3,rel=r=>({l:r.left-B.left,t:r.top-B.top,r:r.right-B.left,b:r.bottom-B.top});
   const obs=[];const add=e=>{if(!e)return;const r=e.getBoundingClientRect();if(r.width&&r.height)obs.push(rel(r))};
   add(document.getElementById('board'));add(box.querySelector('.tvsay'));add(box.querySelector('#tvme .hand'));add(box.querySelector('.tvres'));box.querySelectorAll('.ms:not(.empty)').forEach(add);
   const hit=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l)-1)*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t)-1);
@@ -1610,7 +1620,7 @@ function layoutHands(box){const first=box.querySelector('.tvh');if(!first)return
   hands.forEach(h=>{const at=(h.dataset.at||'50,50').split(',').map(Number),sx=at[0]/100*W,sy=at[1]/100*H;
     let chip=null,best=1e9;box.querySelectorAll('.ms:not(.empty)').forEach(m=>{const r=rel(m.getBoundingClientRect()),d=Math.hypot((r.l+r.r)/2-sx,(r.t+r.b)/2-sy);if(d<best){best=d;chip=r}});
     const sc0=parseFloat(getComputedStyle(box).getPropertyValue('--tvs'))||1,w=h.offsetWidth*sc0,hh=h.offsetHeight*sc0;if(!chip)chip={l:sx-30,r:sx+30,t:sy-20,b:sy+20};const cx=(chip.l+chip.r)/2,cy=(chip.t+chip.b)/2,dx=W/2-cx,dy=H/2-cy,dl=Math.hypot(dx,dy)||1;
-    const C=[[cx,chip.b+pad+hh/2],[chip.r+pad+w/2,cy],[chip.l-pad-w/2,cy],[cx,chip.t-pad-hh/2],[chip.r+pad+w/2,chip.b-hh/2],[chip.l-pad-w/2,chip.b-hh/2]];
+    const C=[[cx,chip.b+pad+hh/2],[cx-w*.45,chip.b+pad+hh/2],[cx+w*.45,chip.b+pad+hh/2],[cx,chip.b+pad+hh*1.5+4],[chip.r+pad+w/2,cy],[chip.l-pad-w/2,cy],[cx,chip.t-pad-hh/2],[chip.r+pad+w/2,chip.b-hh/2],[chip.l-pad-w/2,chip.b-hh/2]];
     for(let k=1;k<=6;k++)C.push([cx+dx/dl*(30+k*14),cy+dy/dl*(30+k*14)]);
     let pick=null,score=1e12;
     for(const [x0,y0] of C){const x=Math.min(W-pad-w/2,Math.max(pad+w/2,x0)),y=Math.min(H-pad-hh/2,Math.max(pad+hh/2,y0));const r={l:x-w/2,r:x+w/2,t:y-hh/2,b:y+hh/2};
@@ -1618,10 +1628,13 @@ function layoutHands(box){const first=box.querySelector('.tvh');if(!first)return
     h.style.left=pick.x+'px';h.style.top=pick.y+'px';obs.push(pick.r)})}
 function syncTvSay(){if(!TV)return;const t=$('tvsay');if(!t)return;const w=$('sweat');t.innerHTML=w?w.innerHTML:''}
 function syncTvMe(){if(!TV)return;try{syncTvSay()}catch(e){}const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');const hn=document.querySelector('#seats .seat.me .hint');
-  t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(hn&&!(r&&r.textContent.trim())?`<div class="tvhint">${hn.textContent}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')}
+  const crowdT=G&&Array.isArray(G.who)&&G.who.length>=6,hTxt=hn?(crowdT&&!/SB/.test(hn.textContent)?'Tap a card to peel':hn.textContent):'';
+  t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(hn&&!(r&&r.textContent.trim())?`<div class="tvhint">${hTxt}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')
+  try{const bx=$('mseats');stackCenter(bx);layoutHands(bx)}catch(e){}}
 if(TV)try{const mo=new MutationObserver(()=>{try{syncTvMe()}catch(e){}});mo.observe($('seats'),{childList:true,subtree:true,characterData:true});mo.observe($('sweat'),{childList:true,subtree:true,characterData:true})}catch(e){}
 /* table view with 5 or fewer: you at the bottom, everyone else spread across the top so their cards have room */
-function tvArc(r,n){if(n<=5&&n>=2)return r===0?Math.PI/2:Math.PI+r*Math.PI/n;return Math.PI/2+r*2*Math.PI/n}
+const TVA={2:[270],3:[232,308],4:[205,270,335],5:[196,245,295,344]};
+function tvArc(r,n){if(n<=5&&n>=2)return r===0?Math.PI/2:TVA[n][r-1]*Math.PI/180;return Math.PI/2+r*2*Math.PI/n}
 function renderMini(){
   const box=$('mseats');if(!box)return;const g=G;
   if(!room&&(!g||!Array.isArray(g.who))){$('mini').classList.remove('hide');box.innerHTML='<div class="mcenter">Tap DEAL to start</div>';return}
