@@ -781,6 +781,10 @@ html.tablev .mini.crowd .tvh .tc:not(.back){flex-direction:column}
 html.tablev .mini.crowd .tvh .tc{height:33px}
 #nxgo{min-height:36px;padding:0 16px;border-radius:10px;font:700 14px Oswald,Inter,sans-serif;letter-spacing:1px;margin:0 6px}
 .nxrow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fairb{display:block;margin:8px auto 0;padding:4px 12px;border-radius:999px;border:1px solid rgba(110,200,140,.45);background:rgba(60,160,100,.12);color:#9fe0b4;font:600 12px Inter,sans-serif;letter-spacing:.3px}
+.fairb.hide{display:none}
+.fairb.part{border-color:rgba(239,195,90,.45);background:rgba(239,195,90,.1);color:var(--gold)}
+.fairb.bad{border-color:rgba(255,110,110,.6);background:rgba(220,60,60,.15);color:#ff9a9a}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -849,7 +853,7 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
   <div class="mini" id="mini" aria-label="Table"><div class="mrail"></div><div class="mfelt"><span class="flogo">OMAHA FLIPS</span></div><div class="tcenter"><div class="board" id="board"></div></div><div id="mseats"></div><div id="mfx"></div><div class="tmenu hide" id="tmenu"></div></div>
   <div class="table tstat">
     <div class="street" id="street">Waiting for a deal</div>
-    <div class="sweat" id="sweat"></div><div class="nxrow" id="nxrow"><span id="nxl"></span><button class="go hide" id="nxgo">DEAL NOW</button><button class="ghost hide" id="nxp">Pause</button></div><div id="beatm"></div><div id="jpb"></div>
+    <button class="fairb hide" id="fairb"></button><div class="sweat" id="sweat"></div><div class="nxrow" id="nxrow"><span id="nxl"></span><button class="go hide" id="nxgo">DEAL NOW</button><button class="ghost hide" id="nxp">Pause</button></div><div id="beatm"></div><div id="jpb"></div>
     <div class="streets hide" id="streets" role="tablist" aria-label="Look back at a street"><button data-n="1">Preflop</button><button data-n="2">Flop</button><button data-n="3">Turn</button><button data-n="4">River</button></div>
   </div>
   <div class="seats" id="seats"></div><button class="ghost allh" id="allh">SHOW EVERYONE'S HANDS</button>
@@ -858,6 +862,8 @@ b.addEventListener('click',go);t.addEventListener('keydown',function(e){if(e.key
     <div class="hbody">
       <h4>Get a table going</h4>
       <p>Tap <b>Start a table</b>, then <b>Invite</b> and send the link. Friends open it, type their name and they're in. Tap an empty seat to sit or move seats.</p>
+      <h4>Fair shuffle</h4>
+      <p>Nobody controls the deck, including whoever deals. Before each hand every phone adds its own random seed, and the deck is shuffled from all of them together. After the deal, your phone re-shuffles the hand itself and checks the cards match. Look for <b>✓ Fair shuffle</b> under the table and tap it for details.</p>
       <h4>Bots</h4>
       <p>Bots are only for playing or practicing alone. Set how many in <b>Bots</b> (1 to 8). They only play when you're the only person at the table, and they leave the moment a friend sits down.</p>
       <h4>Sweat flips</h4>
@@ -1024,10 +1030,59 @@ function ensureSeat(){
 }
 
 /* ---------- dealer actions ---------- */
-function shuffled(){const d=fullDeck();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
-function plainDeal(n,nc){const d=shuffled();const h=Array.from({length:n},()=>d.splice(0,nc));return{h,board:d.splice(0,5),rest:d}}
+/* ---------- provably fair shuffle ----------
+   Every phone locks in a secret seed by publishing its fingerprint (SHA-256) ahead of time, and every
+   phone adds a random seed of its own for each other phone's locked-in fingerprint. The dealer shuffles
+   from its secret seed plus everyone else's seeds and reveals the secret with the hand, so every phone
+   re-shuffles on its own and checks it got exactly the same cards. Nobody can steer the deck. */
+const SHA_K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256w(str){const m=new TextEncoder().encode(str),l=m.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);b.set(m);b[l]=0x80;const bl=l*8;
+  for(let i=0;i<4;i++)b[n-1-i]=(bl>>>(8*i))&255;b[n-5]=Math.floor(bl/2**32)&255;
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;const w=new Uint32Array(64);
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+    for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];const s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3),s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let a=h0,c=h1,d=h2,e=h3,f=h4,g=h5,h=h6,k=h7;
+    for(let i=0;i<64;i++){const S1=((f>>>6)|(f<<26))^((f>>>11)|(f<<21))^((f>>>25)|(f<<7)),ch=(f&g)^(~f&h),t1=(k+S1+ch+SHA_K[i]+w[i])|0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),mj=(a&c)^(a&d)^(c&d),t2=(S0+mj)|0;
+      k=h;h=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
+    h0=(h0+a)|0;h1=(h1+c)|0;h2=(h2+d)|0;h3=(h3+e)|0;h4=(h4+f)|0;h5=(h5+g)|0;h6=(h6+h)|0;h7=(h7+k)|0}
+  return[h0,h1,h2,h3,h4,h5,h6,h7]}
+const sha256=str=>sha256w(str).map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+function rngFrom(seed){let blk=[],ctr=0,i=8;return()=>{if(i>=8){blk=sha256w(seed+'#'+(ctr++));i=0}return(blk[i++]>>>0)/4294967296}}
+function rndHex(n=32){const a=new Uint8Array(n);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256)}return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let fair=(()=>{const sd=rndHex();return{sd,c:sha256(sd)}})();
+const fairMine=new Map(); // someone's fingerprint -> my seed for it
+function fairSync(){if(!room)return;try{
+  const want={};for(const p of peers){if(p.isMe||!p.presence)continue;const c=p.presence.fc;if(typeof c!=='string'||c.length!==64)continue;if(!fairMine.has(c))fairMine.set(c,rndHex(16));want[c]=fairMine.get(c)}
+  const sig=fair.c+'|'+JSON.stringify(want);if(sig!==fairSync.last){fairSync.last=sig;room.presence({fc:fair.c,fs:want}).catch(()=>{})}}catch(e){}}
+setInterval(fairSync,1000);
+function fairSeeds(){/* seeds other phones made for my current fingerprint */const ps={};for(const p of peers){if(p.isMe||!p.presence||!p.presence.fs)continue;const s=p.presence.fs[fair.c];if(typeof s==='string'&&/^[0-9a-f]{8,64}$/.test(s))ps[p.peer]=s}return ps}
+const fairSeedStr=(sd,ps)=>sd+'|'+Object.keys(ps).sort().map(k=>k+':'+ps[k]).join(',');
+const fairRes=new Map();
+function fairCheck(g){if(!g||!g.e||!room||fairRes.has(g.e))return;
+  if(!g.fr){fairRes.set(g.e,{st:'old'});return}
+  fairRes.set(g.e,{st:'busy'});
+  setTimeout(()=>{let r;try{const fr=g.fr,n=g.h.length,nc=g.h[0].length;
+    if(sha256(fr.sd)!==fr.c)r={st:'bad',why:'The dealer\'s revealed seed doesn\'t match what they locked in.'};
+    else{const rng=rngFrom(fairSeedStr(fr.sd,fr.ps||{})),dl=g.wb?wetDeal(n,nc,rng):plainDeal(n,nc,rng);
+      if(JSON.stringify(dl.h)!==JSON.stringify(g.h)||JSON.stringify(dl.board)!==JSON.stringify(g.fb))r={st:'bad',why:'Re-shuffling from the seeds gives different cards than the ones dealt.'};
+      else{const mineS=fairMine.get(fr.c),ps=fr.ps||{};
+        if(fr.by!==myId&&mineS&&ps[myId]&&ps[myId]!==mineS)r={st:'bad',why:'Your phone\'s seed was changed.'};
+        else{const miss=(g.pp||[]).map((id,i)=>[id,g.who[i]]).filter(([id])=>id&&id!=='me'&&id!==fr.by&&!ps[id]).map(x=>x[1]);
+          const wrong=peers.filter(p=>!p.isMe&&p.presence&&p.presence.fs&&ps[p.peer]&&p.presence.fs[fr.c]&&p.presence.fs[fr.c]!==ps[p.peer]).map(p=>p.presence.nm||'someone');
+          r=wrong.length?{st:'bad',why:`${wrong.join(', ')}'s seed was changed.`}:{st:miss.length?'part':'ok',n:Object.keys(ps).length,miss,c:fr.c}}}}
+    }catch(e){r={st:'old'}}
+    fairRes.set(g.e,r);try{drawFair()}catch(e){}},30)}
+function drawFair(){const b=$('fairb');if(!b)return;const r=G&&fairRes.get(G.e);
+  if(!room||!G||!r||r.st==='old'||r.st==='busy'){b.classList.add('hide');return}
+  b.className='fairb '+r.st;b.textContent=r.st==='ok'?'✓ Fair shuffle':r.st==='part'?'⚠ Partly verified':'⚠ Shuffle check failed'}
+function fairInfo(){const r=G&&fairRes.get(G.e);if(!r||!r.st||r.st==='busy'||r.st==='old')return;const el=$('jpop');const who=G.dl||'The dealer';
+  el.innerHTML=r.st==='bad'?`<p><b>Shuffle check failed</b></p><small>${esc(r.why)} Your phone re-shuffled this hand itself and the cards don't add up.</small><div class="jrow"><button class="jgo" data-j="x">OK</button></div>`
+   :`<p><b>${r.st==='part'?'Partly verified':'Fair shuffle'}</b> checked on your phone</p><small>${esc(who)} locked in a secret seed before this hand (fingerprint ${esc(r.c.slice(0,10))}…). ${r.n} other phone${r.n===1?'':'s'} then added random seeds, and the deck was shuffled from all of them together, so nobody could pick the cards. After the deal your phone re-shuffled it from the revealed seeds and got exactly the same cards.${r.miss&&r.miss.length?` <b>But ${esc(r.miss.join(', '))}'s seed wasn't mixed in this hand.</b> That's usually a slow connection. If it keeps happening whenever the same person deals, be suspicious.`:''}</small><div class="jrow"><button class="jgo" data-j="x">GOT IT</button></div>`;
+  el.classList.remove('hide')}
+function shuffled(rng){if(!rng)rng=rngFrom(rndHex());const d=fullDeck();for(let i=d.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function plainDeal(n,nc,rng){const d=shuffled(rng);const h=Array.from({length:n},()=>d.splice(0,nc));return{h,board:d.splice(0,5),rest:d}}
 /* Wet & wild: deal many hands behind the scenes and keep one with a soaking board and a cooler or a late suck-out */
-function wetScore(h,b){
+function wetScore(h,b,rng){
   const B=b.map(P),H=h.map(x=>x.map(P));
   const sc={};B.forEach(c=>sc[c.s]=(sc[c.s]||0)+1);const ms=Math.max(...Object.values(sc));
   const rc={};B.forEach(c=>rc[c.r]=(rc[c.r]||0)+1);const pairs=Object.values(rc).filter(v=>v>=2).length;
@@ -1040,14 +1095,15 @@ function wetScore(h,b){
   const T=B.slice(0,4),tv=H.map(x=>best(x,T).v);let tl=0;tv.forEach((v,i)=>{if(cmp(v,tv[tl])>0)tl=i});
   const fv=H.map(x=>best(x,B).v);let fl=0;fv.forEach((v,i)=>{if(cmp(v,fv[fl])>0)fl=i});
   if(tl!==fl)sc2+=4;
-  return sc2+Math.random()*2;
+  return sc2+(rng?rng():Math.random())*2;
 }
-function wetDeal(n,nc){
-  const t0=performance.now();let top=null,topS=-1,k=0;
-  while(k<300&&(k<10||performance.now()-t0<250)){
-    const c=plainDeal(n,nc);
+function wetDeal(n,nc,rng){
+  if(!rng)rng=rngFrom(rndHex());let top=null,topS=-1,k=0;
+  /* a fixed number of tries, all from the same seeded shuffle, so any phone can repeat it exactly */
+  while(k<40){
+    const c=plainDeal(n,nc,rng);
     /* try each board card as the river: keeps the suck-out on the last card */
-    for(let r=0;r<5;r++){const b=c.board.slice();const x=b.splice(r,1)[0];b.push(x);const s=wetScore(c.h,b);if(s>topS){topS=s;top={h:c.h,board:b,rest:c.rest}}}
+    for(let r=0;r<5;r++){const b=c.board.slice();const x=b.splice(r,1)[0];b.push(x);const s=wetScore(c.h,b,rng);if(s>topS){topS=s;top={h:c.h,board:b,rest:c.rest}}}
     k++;
   }
   return top;
@@ -1061,7 +1117,13 @@ function deal(){
   if(humans>=2&&who.length<2){const w=peers.find(p=>p.kind==='viewer'&&!p.isMe&&!who.some(x=>x.peer===p.peer));flash(w&&w.presence&&w.presence.nm?`Waiting for ${String(w.presence.nm).slice(0,14)} to sit`:'Waiting for your friend to sit');return}
   const nb=+$('np').value||0;const want=(humans<2&&who.length<2&&nb>0)?Math.min(who.length+nb,maxPlayers()):0;for(let q=0;q<9&&who.length<want;q++)if(!taken.has(q))who.push({nm:'Bot '+(k++),peer:'',seat:q});who.sort((a,b)=>a.seat-b.seat);if(who.length<2){flash(who.length?'Need 2 players: wait for a friend or set bots':'Sit in first');return}}
   else who=Array.from({length:+$('np').value},(_,i)=>({nm:i===0&&myName?myName:'Player '+(i+1),peer:i===0?'me':''}));
-  const dl=$('wb').value==='w'?wetDeal(who.length,nc):plainDeal(who.length,nc);const h=dl.h,d=dl.rest;
+  /* give friends' phones a moment to send their seed for this hand (only matters right after a hand was dealt) */
+  if(room&&s){const ps0=fairSeeds(),late=who.filter(x=>x.peer&&x.peer!==myId&&!ps0[x.peer]);
+    if(late.length&&(deal._t||0)<8){deal._t=(deal._t||0)+1;clearTimeout(deal._tm);deal._tm=setTimeout(()=>{if(deal._t)deal()},250);return}}
+  clearTimeout(deal._tm);deal._t=0;
+  let fr=null,rng;if(room){try{fairSync()}catch(e){}const ps=fairSeeds();fr={c:fair.c,sd:fair.sd,ps,by:myId};rng=rngFrom(fairSeedStr(fair.sd,ps));
+    /* lock in a fresh secret for the next hand */const sd=rndHex();fair={sd,c:sha256(sd)};setTimeout(()=>{try{fairSync()}catch(e){}},0)}
+  const dl=$('wb').value==='w'?wetDeal(who.length,nc,rng):plainDeal(who.length,nc,rng);const h=dl.h,d=dl.rest;
   const prevW=validSt(G&&G.st)?G.st:loadSt();
   const hn=((G&&Number.isInteger(G.hn))?G.hn:0)+1;
   /* dealer button moves one seat to the left (clockwise) each hand; small blind sits to its left */
@@ -1069,7 +1131,7 @@ function deal(){
   if(G&&Array.isArray(G.who)&&Number.isInteger(G.btn)&&G.btn<G.who.length){const prev=G.who[G.btn];const k=who.findIndex(x=>x.nm===prev);btn=k>=0?(k+1)%nP:G.btn%nP}
   const sbSeat=nP===2?btn:(btn+1)%nP;
   const jkp=$('jkpr').value==='0'?0:1;const carry=(G&&jkp&&typeof G.jp==='number'&&G.jp>0&&!G.jh)?G.jp:((G&&G.jh)?0:(G&&typeof G.jp==='number'?G.jp:0));
-  peekOn=false;mine={board:dl.board,g:{fb:dl.board.slice(),fo:$('fo').value==='1'?1:0,jka:jkAmt,jkp,jp:jkAmt?Math.round(carry*100)/100:0,lk:0,wg:wager,wp:$('wp').value==='0'?0:1,wb:$('wb').value==='w'?1:0,e:Date.now(),dl:myName||'Dealer',n:1,h,who:who.map(x=>x.nm),pp:who.map(x=>x.peer),ss:room?who.map(x=>x.seat):undefined,b:[],st:{...prevW},m:$('md').value,rl:$('rl').value,hn,btn,sb:sbSeat,af:{}}};
+  peekOn=false;mine={board:dl.board,g:{fb:dl.board.slice(),fo:$('fo').value==='1'?1:0,jka:jkAmt,jkp,jp:jkAmt?Math.round(carry*100)/100:0,lk:0,wg:wager,wp:$('wp').value==='0'?0:1,wb:$('wb').value==='w'?1:0,e:Date.now(),dl:myName||'Dealer',n:1,h,who:who.map(x=>x.nm),pp:who.map(x=>x.peer),ss:room?who.map(x=>x.seat):undefined,b:[],st:{...prevW},m:$('md').value,rl:$('rl').value,hn,btn,sb:sbSeat,af:{},...(fr?{fr}:{})}};
   clearTimeout(botT);botT=null;
   publish();refresh();
 }
@@ -1107,7 +1169,8 @@ function showJoin(names,bots){const el=$('jpop');if(!el)return;
     :`<p><b>${esc(nm)}</b> sat down</p><small>${one?'They':'They'}'ll be dealt in next hand. Or start fresh: reset standings and deal a new hand now.</small><div class="jrow"><button class="jno" data-j="keep">Keep going</button><button class="jgo" data-j="fresh">Start fresh</button></div>`;
   el.classList.remove('hide');try{sfx('ping')}catch(e){}
   if(bots){clearTimeout(botT);botT=null;clearTimeout(autoNextT);autoNextT=null}}
-$('jpop').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j;$('jpop').classList.add('hide');
+$('fairb').addEventListener('click',fairInfo);
+$('jpop').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j;$('jpop').classList.add('hide');if(j==='x')return;
   if(j==='fresh'){stE=Date.now();store.set('of-st',{});store.set('of-st-e',stE);if(mine){mine.g={...mine.g,st:{}};publish()}drawStats({});refresh()}
   if(j==='deal'||j==='fresh'){clearTimeout(autoT);autoT=null;deal()}});
 function refresh(){
@@ -1116,6 +1179,7 @@ function refresh(){
   try{ensureSeat()}catch(e){}
   try{renderChat()}catch(e){}
   G=pickState();
+  try{fairSync();fairCheck(G);drawFair()}catch(e){}
   if(room&&G&&Array.isArray(G.who)&&!Array.isArray(G.ss)&&(!G.pp||G.pp.includes('me')))G=null; /* stale solo hand at a table */
   try{joinWatch()}catch(e){}
   try{$('mini').classList.toggle('live',!!(G&&Array.isArray(G.h)&&G.h.length));$('mini').classList.toggle('crowd',!!(G&&Array.isArray(G.who)&&G.who.length>=6))}catch(e){}
