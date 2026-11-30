@@ -785,6 +785,8 @@ html.tablev .mini.crowd .tvh .tc{height:33px}
 .fairb.hide{display:none}
 .fairb.part{border-color:rgba(239,195,90,.45);background:rgba(239,195,90,.1);color:var(--gold)}
 .fairb.bad{border-color:rgba(255,110,110,.6);background:rgba(220,60,60,.15);color:#ff9a9a}
+.tvhint{margin-top:5px;font:600 11.5px Inter,sans-serif;color:var(--gold);background:rgba(0,0,0,.42);padding:2px 9px;border-radius:8px;white-space:nowrap;pointer-events:none}
+html.tablev .mini.crowd .tvhint{font-size:10.5px}
 </style>
 <link rel="manifest" href="/manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1543,7 +1545,7 @@ function drawFlip(g){
     let res=S.v?describe(S.v):'';
     if(!done&&D.turn===i&&D.bar)res=(res?res+' · ':'')+'needs to beat '+describe(D.bar);
     const mySeat=(room?g.pp&&g.pp[i]===myPeer:i===0)&&!done;const peekBtn=g.lk===1&&mySeat&&F.left?`<button class="ghost flipbtn" id="peekb">${peekOn?'Hide my cards':'Look at my hand'}</button>`:'';
-    const hint=(canMe?`<div class="hint">${i===sbI&&!S.shown.length&&g.fo!==1?'You are the SB: squeeze or flip one card to start':'Tap a card to squeeze it'}</div>`:(mySeat&&F.left&&g.m==='f'?'<div class="hint">Tap your cards to peek privately · set aside the ones you want to slam</div>':''))+(peekMe?'<div class="hint">Only you can see your face-down cards</div>':'')+peekBtn;
+    const hint=(canMe?`<div class="hint">${i===sbI&&!S.shown.length&&g.fo!==1?'You are the SB: squeeze or flip one card to start':'Tap a card to peel it'}</div>`:(mySeat&&F.left&&g.m==='f'?`<div class="hint">${g.n<4?'Tap a card to peel it · flips start after the board':'Tap a card to peel it while you wait'}</div>`:''))+(peekMe?'<div class="hint">Only you can see your face-down cards</div>':'')+peekBtn;
     let lateNote='';if(done&&g.m==='f'&&F.shown.length<g.h[i].length){const all=handVal(g,i,g.h[i].map((_,j)=>j),g.b.map(P));lateNote=`<div class="latenote"><i></i>Not flipped, shown after the hand${all&&(!S.v||describe(all.v)!==describe(S.v))?` · all ${g.h[i].length}: <b>${esc(describe(all.v))}</b>`:''}</div>`}
     const stuck=mine&&!done&&!canAct(i)&&g.pp&&g.pp[i]&&mayFlip(i);
     return`<div class="seat ${cls}" data-i="${i}"><div class="top"><span class="nm">${k===0?'<span class="tag">SB</span>':''}${esc(g.who[i]||'Player')}</span>${rxs}<span class="eq">${st}</span></div><div class="hand ${g.h[i].length>6?'many':''}">${cards}</div><div class="res">${esc(res)}</div>${lateNote}${hint}${stuck?`<button class="ghost flipbtn" data-for="${i}">Flip for ${esc(g.who[i])}</button>`:''}</div>`;
@@ -1604,8 +1606,8 @@ function layoutHands(box){const first=box.querySelector('.tvh');if(!first)return
       let o=0;for(const ob of obs)o+=hit(r,ob);const sc=o*1000+Math.hypot(x-cx,y-cy);if(sc<score){score=sc;pick={x,y,r}}if(o===0)break}
     h.style.left=pick.x+'px';h.style.top=pick.y+'px';obs.push(pick.r)})}
 function syncTvSay(){if(!TV)return;const t=$('tvsay');if(!t)return;const w=$('sweat');t.innerHTML=w?w.innerHTML:''}
-function syncTvMe(){if(!TV)return;try{syncTvSay()}catch(e){}const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');
-  t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')}
+function syncTvMe(){if(!TV)return;try{syncTvSay()}catch(e){}const t=$('tvme');if(!t)return;const h=document.querySelector('#seats .seat.me .hand');const r=document.querySelector('#seats .seat.me .res');const hn=document.querySelector('#seats .seat.me .hint');
+  t.innerHTML=(h?`<div class="hand">${h.innerHTML}</div>`:'')+(hn&&!(r&&r.textContent.trim())?`<div class="tvhint">${hn.textContent}</div>`:'')+(r&&r.textContent.trim()?`<div class="tvres">${r.innerHTML}</div>`:'')}
 if(TV)try{const mo=new MutationObserver(()=>{try{syncTvMe()}catch(e){}});mo.observe($('seats'),{childList:true,subtree:true,characterData:true});mo.observe($('sweat'),{childList:true,subtree:true,characterData:true})}catch(e){}
 function renderMini(){
   const box=$('mseats');if(!box)return;const g=G;
