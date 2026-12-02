@@ -1608,9 +1608,10 @@ function miniHand(g,hi,p){if(!TV||!g||!Array.isArray(g.h)||!g.h[hi])return'';
 function stackCenter(box){if(!TV||!box)return;const mini=$('mini'),me=box.querySelector('.ms.me'),tm=$('tvme'),ts=$('tvsay'),tc=mini&&mini.querySelector('.tcenter');
   if(!mini||!tc)return;const M=mini.getBoundingClientRect();if(!M.height)return;
   const put=(el,cy)=>{const P=(el.offsetParent||mini).getBoundingClientRect();el.style.top=(cy-(P.top-M.top))+'px'};
-  let floor=M.height-8;if(me){for(const e of [me,...me.querySelectorAll('*')]){const r=e.getBoundingClientRect();if(r.height&&r.top-M.top<floor)floor=r.top-M.top}floor-=6}
+  let floor=M.height-8;if(me){for(const e of [me,...me.querySelectorAll('*')]){const r=e.getBoundingClientRect();if(r.height&&r.top-M.top<floor)floor=r.top-M.top}floor-=14}
   if(tm&&tm.offsetHeight){const h=tm.getBoundingClientRect().height;put(tm,floor-h/2);floor-=h+8}
-  if(ts&&ts.textContent.trim()){const h=ts.getBoundingClientRect().height;put(ts,floor-h/2);floor-=h+8}
+  /* always keep room for a two-line message, so the board doesn't jump when the message changes or blanks */
+  if(ts){const lh=parseFloat(getComputedStyle(ts).fontSize)*1.2||17,res=Math.ceil(lh*2)+2,h=ts.textContent.trim()?ts.getBoundingClientRect().height:0,hh=Math.max(h,res);put(ts,floor-hh/2);floor-=hh+8}
   const hb=tc.getBoundingClientRect().height;put(tc,Math.max(hb/2+M.height*.24,floor-hb/2))}
 function layoutHands(box){try{stackCenter(box)}catch(e){}const first=box.querySelector('.tvh');if(!first)return;const B=(first.offsetParent||box).getBoundingClientRect(),pad=3,rel=r=>({l:r.left-B.left,t:r.top-B.top,r:r.right-B.left,b:r.bottom-B.top});
   const obs=[];const add=e=>{if(!e)return;const r=e.getBoundingClientRect();if(r.width&&r.height)obs.push(rel(r))};
