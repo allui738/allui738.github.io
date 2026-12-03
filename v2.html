@@ -1307,13 +1307,15 @@ let lateSeen=new Set(),lateN=0;let myFlips={e:0,o:[]},soloFl={e:0,s:{}},FD=null,
 const validO=(o,n)=>Array.isArray(o)&&o.length<=n&&o.every(x=>Number.isInteger(x)&&x>=0&&x<n)&&new Set(o).size===o.length;
 function flipsFor(g,i){
   const n=g.h[i].length;const af=g.af&&g.af[i];
-  let o=[];
-  if(validO(af,n)&&af.length)o=af;
-  else if(!room)o=soloFl.e===g.e&&soloFl.s[i]?soloFl.s[i]:[];
+  let own=[];
+  if(!room)own=soloFl.e===g.e&&soloFl.s[i]?soloFl.s[i]:[];
   else{const pp=g.pp&&g.pp[i];
-    if(pp&&pp===myPeer)o=myFlips.e===g.e?myFlips.o:[];
-    else if(pp){const p=peers.find(x=>x.peer===pp);const fl=p&&p.presence&&p.presence.fl;if(fl&&fl.e===g.e&&validO(fl.o,n))o=fl.o}}
-  return o;
+    if(pp&&pp===myPeer)own=myFlips.e===g.e&&validO(myFlips.o,n)?myFlips.o:[];
+    else if(pp){const p=peers.find(x=>x.peer===pp);const fl=p&&p.presence&&p.presence.fl;if(fl&&fl.e===g.e&&validO(fl.o,n))own=fl.o}}
+  /* the dealer may have flipped for this player while their phone was away; once they're back, their own flips
+     carry on from there (they always start with the dealer's), so take whichever list goes further */
+  if(validO(af,n)&&af.length)return own.length>af.length&&af.every((x,k)=>own[k]===x)?own:af;
+  return own;
 }
 function canAct(i){if(!G||G.m!=='f')return false;if(!room)return true;return !!(G.pp&&G.pp[i]&&G.pp[i]===myPeer)}
 const vmemo=new Map();
@@ -1573,6 +1575,9 @@ function drawFlip(g){
     if(mine&&!window.__awayI)window.__awayI=setInterval(()=>{try{if(mine&&G&&awayT.size)drawAll(G,false)}catch(e){}},3000)}
   const gone=i=>room&&g.pp&&g.pp[i]&&awayT.has(g.pp[i])&&Date.now()-awayT.get(g.pp[i])>20000;
   if(mine&&g===mine.g&&g.n<4&&sbWaiting(g)&&(room?(!(g.pp&&g.pp[sbI])||gone(sbI)):sbI!==0)&&!botT){botT=setTimeout(()=>{botT=null;if(mine&&sbWaiting(mine.g))dealerFlip(sbOf(mine.g))},1200)}
+  /* the dealer writes every flip into the hand itself, so flips stay put even if that player's phone drops or reconnects */
+  if(mine&&g===mine.g&&room&&g.m==='f'&&!g.done){let af=null;g.h.forEach((_,i)=>{const o=flipsFor(g,i),cur=(g.af&&g.af[i])||[];if(o.length>cur.length){af=af||{...(g.af||{})};af[i]=o.slice()}});
+    if(af){mine.g={...g,af};publish();setTimeout(refresh,0)}}
   if(mine&&g===mine.g&&g.n===4){
     const isBot=i=>room?(!(g.pp&&g.pp[i])||gone(i)):i!==0; /* solo practice: every seat but yours is a bot and plays itself */
     const botTurn=full.turn!==-1?(isBot(full.turn)&&full.turn===D.turn?full.turn:-1):(D.turn===-1?order.find(i=>isBot(i)&&full.seats[i].left>0&&!peeling.size):-1);
@@ -1738,7 +1743,15 @@ $('mseats').addEventListener('click',e=>{{const el=e.target.closest('#tvme [data
 });
 $('tmenu').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;$('tmenu').classList.add('hide');throwAt(tmenuKey,b.dataset.it)});
 document.addEventListener('click',e=>{if(!e.target.closest('#mini'))$('tmenu').classList.add('hide')});
-function drawAll(g,hold,frozen){if(g.m==='f')drawFlip(g);else if(reviewN!=null&&G&&g.e===G.e)drawSeats(reviewView(),false);else drawSeats(g,hold,frozen)}
+/* a phone that comes back with a new connection id (iPhone can lose the old one after an app switch) gets its cards
+   back: same seat and same name as a player in this hand whose old connection is gone */
+function remapPeers(){
+  if(!room||!mine||!Array.isArray(mine.g.pp)||!Array.isArray(mine.g.ss))return false;const g=mine.g;const here=new Set(peers.map(p=>p.peer));let pp=null;
+  g.pp.forEach((id,i)=>{if(!id||here.has(id))return;const nm=String(g.who[i]||'').trim().slice(0,14);
+    const p=peers.find(x=>x.kind==='viewer'&&x.presence&&x.presence.sit&&x.presence.seat===g.ss[i]&&typeof x.presence.nm==='string'&&x.presence.nm.trim().slice(0,14)===nm&&!g.pp.includes(x.peer)&&!(pp&&pp.includes(x.peer)));
+    if(p){pp=pp||g.pp.slice();pp[i]=p.peer}});
+  if(!pp)return false;mine.g={...g,pp};G=mine.g;publish();return true}
+function drawAll(g,hold,frozen){if(mine&&g===mine.g){try{if(remapPeers())g=mine.g}catch(e){}}if(g.m==='f')drawFlip(g);else if(reviewN!=null&&G&&g.e===G.e)drawSeats(reviewView(),false);else drawSeats(g,hold,frozen)}
 /* All face up: after the river, step back to any street to see what the equities were */
 let reviewN=null;const eqCache=new Map();
 function reviewView(){return{...G,n:reviewN,b:G.b.slice(0,[0,0,3,4,5][reviewN])}}
