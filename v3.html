@@ -547,7 +547,7 @@ button.c.tap{box-shadow:0 0 0 2.5px var(--gold),0 0 16px rgba(239,195,90,.45),0 
 .sqbeat b{color:var(--gold)}.sqbeat.lead{border-color:rgba(239,195,90,.5);color:var(--gold)}.sqbeat.muted{color:var(--muted)}
 .sqme{font:500 12.5px Inter,sans-serif;color:var(--muted)}.sqme b{color:var(--ink)}
 .sqz .big{width:min(84vw,320px,calc((100dvh - 330px)*.714));min-width:170px;margin-bottom:10px}
-.sqz .big.land{width:min(88vw,330px);min-width:0} /* the original sideways size */
+.sqz .big.land{width:var(--landw,min(94vw,420px));min-width:0} /* sideways: nearly the full screen width, so it's close to the standing card's size */
 #sqctl{padding:7px;gap:6px;border-radius:16px}
 #sqctl .row{gap:6px}
 #sqctl button{min-height:40px;font-size:14px;letter-spacing:.4px;border-radius:10px}
@@ -2006,7 +2006,7 @@ function fitSq(){if(!sq)return;const z=$('sqz'),big=$('big');if(z.classList.cont
   let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+14;
   for(const id of['sqctx','sqlab','sqctl','sqhint']){const e=$(id);if(e&&!e.classList.contains('hide')){const m=getComputedStyle(e);used+=e.offsetHeight+parseFloat(m.marginTop)+parseFloat(m.marginBottom)}}
   used+=parseFloat(getComputedStyle(big).marginBottom)||0;
-  const w=Math.max(150,Math.min(window.innerWidth*.9,360,(vh-used)/1.4));z.style.setProperty('--bigw',Math.floor(w)+'px')}
+  const w=Math.max(150,Math.min(window.innerWidth*.9,360,(vh-used)/1.4));z.style.setProperty('--bigw',Math.floor(w)+'px');const aw=(big.parentElement?big.parentElement.clientWidth-parseFloat(getComputedStyle(big.parentElement).paddingLeft)-parseFloat(getComputedStyle(big.parentElement).paddingRight):window.innerWidth)||window.innerWidth;const lw=Math.max(200,Math.min(window.innerWidth*.94,aw,420,(vh-used)*1.4));z.style.setProperty('--landw',Math.floor(lw)+'px')}
 window.addEventListener('resize',()=>{try{fitSq()}catch(e){}});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{fitSq()}catch(e){}});
 function sqFlash(t){const h=$('sqhint');if(!h)return flash(t);h.textContent=t;h.classList.add('warn');clearTimeout(sqFlash.t);sqFlash.t=setTimeout(()=>{h.classList.remove('warn');h.textContent='Peel from any edge or corner · hold the center to tear out a dot'},2200)}
 function sqButtons(){if(!sq||!G)return;sqCtx();requestAnimationFrame(()=>{try{fitSq()}catch(e){}});const can=canFlipCard(sq.i,sq.j);$('sqflip').disabled=false;$('sqslam').disabled=false;$('sqflip').classList.toggle('wait',!can);$('sqslam').classList.toggle('wait',!can);$('sqflip').textContent='FLIP IT';$('sqaside').textContent=asideFor(G,sq.i).includes(sq.j)?'BRING IT BACK':'SET ASIDE'}
@@ -2048,7 +2048,7 @@ $('sqflip').addEventListener('click',commitSqueeze);
 $('sqaside').addEventListener('click',()=>{if(!sq||!G)return;toggleAside(sq.i,sq.j);sqButtons()});
 $('sqslam').addEventListener('click',()=>{if(!sq||!G)return;const {i,j}=sq;if(!canFlipCard(i,j)){sqFlash(G.n<4?'Flips start after the board is out':'Wait for your turn to flip');return}closeSqueeze();slamCard(i,j)});
 $('sqclose').addEventListener('click',closeSqueeze);
-$('sqrot').addEventListener('click',()=>{if(!sq)return;sqLand=!sqLand;store.set('of-land',sqLand);$('big').classList.toggle('land',sqLand);$('sqrot').textContent=sqLand?'STAND IT UP':'TURN SIDEWAYS';sq.a=sq.b=null;setPeel($('big'),null,null);sendPk(true)});
+$('sqrot').addEventListener('click',()=>{if(!sq)return;sqLand=!sqLand;store.set('of-land',sqLand);$('big').classList.toggle('land',sqLand);$('sqrot').textContent=sqLand?'STAND IT UP':'TURN SIDEWAYS';try{fitSq()}catch(e){}sq.a=sq.b=null;setPeel($('big'),null,null);sendPk(true)});
 $('seats').addEventListener('click',e=>{const el=e.target.closest('[data-sq]');if(el&&G){openSqueeze(+el.dataset.s,+el.dataset.j)}});
 const okPt=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='number'&&x>=-1&&x<=2);
 let spyOn=null;
